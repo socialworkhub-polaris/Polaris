@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   X,
   Printer,
@@ -38,7 +38,15 @@ export function TriageExportModal({
   const { user } = useAuth();
   const { currentOrganization } = useTeam();
 
-  const [exportMode, setExportMode] = useState<'aktenvermerk' | 'klient'>('aktenvermerk');
+  const [exportMode, setExportMode] = useState<'aktenvermerk' | 'klient'>(() =>
+    selectedLang !== 'de' ? 'klient' : 'aktenvermerk'
+  );
+
+  useEffect(() => {
+    if (isOpen) {
+      setExportMode(selectedLang !== 'de' ? 'klient' : 'aktenvermerk');
+    }
+  }, [isOpen, selectedLang]);
   const [caseId, setCaseId] = useState<string>(() => `FALL-${new Date().getFullYear()}-${Math.floor(1000 + Math.random() * 9000)}`);
   const [caseworkerName, setCaseworkerName] = useState<string>(() => user?.user_metadata?.full_name || 'Fachkraft Soziale Arbeit');
   const [agencyName, setAgencyName] = useState<string>(() => currentOrganization?.name || 'Freier Träger / Beratungsstelle Berlin');
@@ -81,6 +89,23 @@ export function TriageExportModal({
   };
 
   const handlePrint = () => {
+    if (typeof window === 'undefined') return;
+    const prevTitle = document.title;
+    const printTitle =
+      exportMode === 'klient'
+        ? `Klientenhandout vom ${todayStr}`
+        : `Aktenvermerk ${caseId} vom ${todayStr}`;
+
+    let restored = false;
+    const restoreTitle = () => {
+      if (restored) return;
+      restored = true;
+      document.title = prevTitle;
+    };
+
+    document.title = printTitle;
+    window.addEventListener('afterprint', restoreTitle, { once: true });
+    setTimeout(restoreTitle, 3000);
     window.print();
   };
 
@@ -462,7 +487,10 @@ Wichtige Schritte für Sie:
         <div className="p-4 sm:p-8 overflow-y-auto bg-slate-100/70 print:p-0 print:bg-white print:overflow-visible">
           
           {/* DIN A4 PAPER SHEET */}
-          <div className="max-w-[760px] mx-auto bg-white p-6 sm:p-10 rounded-xl shadow-lg border border-slate-200 text-slate-900 font-sans print:border-none print:shadow-none print:p-0 print:max-w-none print:w-full">
+          <div
+            id="polaris-print-sheet"
+            className="max-w-[760px] mx-auto bg-white p-6 sm:p-10 rounded-xl shadow-lg border border-slate-200 text-slate-900 font-sans print:border-none print:shadow-none print:p-0 print:max-w-none print:w-full"
+          >
             
             {/* ========================================================== */}
             {/* VIEW A: FACHLICHER AKTENVERMERK                            */}
@@ -663,14 +691,16 @@ Wichtige Schritte für Sie:
                       ? primaryFacility.address?.zipCode || ''
                       : '';
                     const city = (typeof primaryFacility.address === 'object' && primaryFacility.address?.city) || 'Berlin';
+                    const streetAlreadyHasCity = /\bberlin\b/i.test(street);
+                    const cityPart = streetAlreadyHasCity ? '' : [zipCode, city].filter(Boolean).join(' ');
                     const fullDestination = [
                       primaryFacility.name,
                       street,
-                      [zipCode, city].filter(Boolean).join(' '),
+                      cityPart,
                     ]
                       .filter(Boolean)
                       .join(', ');
-                    const displayAddress = [street, [zipCode, city].filter(Boolean).join(' ')]
+                    const displayAddress = [street, cityPart]
                       .filter(Boolean)
                       .join(', ');
 
@@ -687,7 +717,7 @@ Wichtige Schritte für Sie:
                             value={getTransitDirectionsUrl(fullDestination, primaryFacility.coordinates)}
                             label="Live-Navigation"
                             sublabel="Scannen für Google Maps & ÖPNV"
-                            size={80}
+                            size={136}
                             className="p-1 border-none bg-transparent shadow-none shrink-0"
                           />
                           <div className="mt-1 text-center max-w-[180px]">

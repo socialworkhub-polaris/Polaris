@@ -444,36 +444,37 @@ const handlePrint = () => {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 overflow-y-auto print:p-0 print:bg-white print:static print:block" triage-print-root>
-      <div className="relative w-full max-w-3xl bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden my-6 print:border-none print:shadow-none print:w-full print:max-w-none print:my-0 print:static print:block triage-print-card">
+    <>
+      <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 overflow-y-auto print:hidden">
+        <div className="relative w-full max-w-3xl bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden my-6 flex flex-col max-h-[90vh]">
         
-        {/* Header */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-slate-200 bg-slate-50 print:bg-white print:border-b-2 print:border-slate-800 print:px-0">
-          <div className="flex items-center gap-2.5">
-            <div className="p-2 bg-blue-600 text-white rounded-xl shadow-sm print:hidden">
-              <Sparkles className="w-5 h-5" />
+          {/* Header */}
+          <div className="flex items-center justify-between px-6 py-4 border-b border-slate-200 bg-slate-50">
+            <div className="flex items-center gap-2.5">
+              <div className="p-2 bg-blue-600 text-white rounded-xl shadow-sm">
+                <Sparkles className="w-5 h-5" />
+              </div>
+              <div>
+                <h2 className="text-lg font-bold text-slate-900">
+                  {result ? 'Klienten-Handout & Handlungsplan' : 'Smart Triage Planer'}
+                </h2>
+                <p className="text-xs text-slate-500">
+                  {result 
+                    ? `Erstellt am ${new Date().toLocaleDateString('de-DE')} • Bezirk: ${formData.district || 'Berlinweit'}`
+                    : 'Strukturierte Ersteinschätzung & Handlungsplan für die Fallführung'}
+                </p>
+              </div>
             </div>
-            <div>
-              <h2 className="text-lg font-bold text-slate-900 print:text-xl">
-                {result ? 'Klienten-Handout & Handlungsplan' : 'Smart Triage Planer'}
-              </h2>
-              <p className="text-xs text-slate-500 print:text-slate-700">
-                {result 
-                  ? `Erstellt am ${new Date().toLocaleDateString('de-DE')} • Bezirk: ${formData.district || 'Berlinweit'}`
-                  : 'Strukturierte Ersteinschätzung & Handlungsplan für die Fallführung'}
-              </p>
-            </div>
+            <button
+              onClick={onClose}
+              className="p-2 text-slate-400 hover:text-slate-600 hover:bg-slate-200 rounded-lg transition-colors cursor-pointer"
+            >
+              <X className="w-5 h-5" />
+            </button>
           </div>
-          <button
-            onClick={onClose}
-            className="p-2 text-slate-400 hover:text-slate-600 hover:bg-slate-200 rounded-lg transition-colors cursor-pointer print:hidden"
-          >
-            <X className="w-5 h-5" />
-          </button>
-        </div>
 
-        {/* Content */}
-        <div className="p-6 space-y-6 max-h-[80vh] overflow-y-auto print:max-h-none print:overflow-visible print:p-0 print:pt-4">
+          {/* Content */}
+          <div className="p-6 space-y-6 flex-1 overflow-y-auto">
           {/* Logged-In Quota Bar */}
           {user && (
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-3 rounded-xl border bg-slate-50 border-slate-200 text-xs mb-4">
@@ -1401,56 +1402,60 @@ const handlePrint = () => {
                 </div>
               )}
 
-              {/* Aktionsleiste */}
-              <div className="flex justify-between items-center pt-4 border-t border-slate-200 print:hidden">
-                <button
-                  type="button"
-                  onClick={() => setResult(null)}
-                  className="text-xs font-semibold text-slate-600 hover:text-slate-900 cursor-pointer"
-                >
-                  ← Eingaben anpassen
-                </button>
-                <div className="flex gap-2">
-                  <button
-                    type="button"
-                    onClick={handleCopyToClipboard}
-                    className="flex items-center gap-1.5 px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-lg transition-colors cursor-pointer"
-                    title="Dokumentationstext für Akte kopieren"
-                  >
-                    {copied ? (
-                      <>
-                        <Check className="w-4 h-4 text-emerald-600" />
-                        <span className="text-emerald-700">Akte kopiert!</span>
-                      </>
-                    ) : (
-                      <>
-                        <Copy className="w-4 h-4" />
-                        <span>In Akte kopieren</span>
-                      </>
-                    )}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setIsExportModalOpen(true)}
-                    className="flex items-center gap-1.5 px-3.5 py-2 bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 text-xs font-bold rounded-lg transition-colors cursor-pointer shadow-2xs"
-                    title="DIN A4 Aktenvermerk oder Klienten-Laufzettel drucken & als PDF speichern"
-                  >
-                    <FileText className="w-4 h-4 text-blue-600" />
-                    <span>Aktenvermerk &amp; PDF</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={onClose}
-                    className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold rounded-lg transition-colors cursor-pointer"
-                  >
-                    Fertig
-                  </button>
-                </div>
-              </div>
-
             </div>
           )}
         </div>
+
+        {/* Sticky Footer Aktionsleiste für Ergebnis-Screen */}
+        {result && (
+          <div className="px-6 py-3.5 bg-slate-50 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3 shrink-0 print:hidden">
+            <div className="flex items-center gap-3">
+              <button
+                type="button"
+                onClick={() => setResult(null)}
+                className="text-xs font-semibold text-slate-600 hover:text-slate-900 cursor-pointer"
+              >
+                ← Eingaben anpassen
+              </button>
+              <button
+                type="button"
+                onClick={onClose}
+                className="px-3 py-1.5 text-xs font-medium text-slate-600 hover:text-slate-900 bg-white hover:bg-slate-100 border border-slate-300 rounded-lg transition-colors cursor-pointer"
+              >
+                Schließen
+              </button>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={handleCopyToClipboard}
+                className="flex items-center gap-1.5 px-3 py-2 bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 text-xs font-semibold rounded-lg transition-colors cursor-pointer"
+                title="Formatierten Text für Word, PROSOZ oder digitale Fallakte in die Zwischenablage kopieren"
+              >
+                {copied ? (
+                  <span className="text-emerald-700 font-semibold">✓ In Zwischenablage kopiert</span>
+                ) : (
+                  <>
+                    <Copy className="w-4 h-4" />
+                    <span>Text für Fallakte kopieren</span>
+                  </>
+                )}
+              </button>
+              <button
+                type="button"
+                onClick={() => setIsExportModalOpen(true)}
+                className="flex items-center gap-2 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold rounded-lg shadow-sm transition-colors cursor-pointer"
+                title="DIN A4 Aktenvermerk oder Klienten-Laufzettel drucken & als PDF speichern"
+              >
+                <Printer className="w-4 h-4" />
+                <span>Drucken / PDF &amp; Aktenvermerk</span>
+              </button>
+            </div>
+          </div>
+        )}
+
+      </div>
 
       </div>
 
@@ -1470,6 +1475,6 @@ const handlePrint = () => {
         isOpen={isLicenseOpen}
         onClose={() => setIsLicenseOpen(false)}
       />
-    </div>
+    </>
   );
 }

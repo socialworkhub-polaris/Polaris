@@ -55,9 +55,13 @@ export function getTransitDirectionsUrl(
   destination: string,
   coordinates?: [number, number] | null
 ): string {
-  const cleanDest = (destination || '').trim();
-  if (cleanDest.length > 0) {
-    return `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(cleanDest)}&travelmode=transit`;
+  const cleanDestination = (destination || '')
+    .replace(/\s+/g, ' ')
+    .replace(/(?:,\s*Berlin)+/gi, ', Berlin')
+    .trim();
+
+  if (cleanDestination.length > 0) {
+    return `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(cleanDestination)}&travelmode=transit`;
   }
 
   if (

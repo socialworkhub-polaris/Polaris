@@ -14,7 +14,7 @@ interface QRCodeCardProps {
 
 export const QRCodeCard: React.FC<QRCodeCardProps> = ({
   value,
-  size = 110,
+  size = 136,
   label = 'Smartphone-Navigation',
   sublabel = 'Mit Handykamera scannen für ÖPNV-Route & Direktkontakt',
   className = '',
@@ -24,10 +24,10 @@ export const QRCodeCard: React.FC<QRCodeCardProps> = ({
   useEffect(() => {
     if (!value) return;
     QRCode.toDataURL(value, {
-      width: size * 2, // 2x for retina sharpness
-      margin: 1,
+      width: Math.max(280, size * 2),
+      margin: 2,
       color: {
-        dark: '#0f172a',
+        dark: '#000000',
         light: '#ffffff',
       },
       errorCorrectionLevel: 'M',
