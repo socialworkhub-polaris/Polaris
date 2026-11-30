@@ -12,8 +12,6 @@ interface FeedbackModalProps {
 
 const CATEGORIES = [
   'Feature-Idee / Verbesserungsvorschlag',
-  'Fehlende Einrichtung / Angebot ergänzen',
-  'Veraltete Öffnungszeiten / Telefonnummer',
   'Smart Triage Feedback',
   'Allgemeines Feedback / Lob & Kritik',
 ];
@@ -113,6 +111,10 @@ export default function FeedbackModal({ isOpen, onClose }: FeedbackModalProps) {
                   <span>{error}</span>
                 </div>
               )}
+
+              <div className="p-2.5 rounded-lg bg-slate-800/70 border border-slate-700 text-[11px] text-slate-300 leading-relaxed">
+                Hinweis: Fehlerhafte Öffnungszeiten, Adressen oder Telefonnummern können direkt an der jeweiligen Einrichtung über den Button <strong className="text-amber-300">„Korrektur“</strong> gemeldet werden.
+              </div>
 
               <div>
                 <label className="block text-slate-300 font-semibold mb-1">

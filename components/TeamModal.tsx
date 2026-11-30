@@ -32,12 +32,14 @@ interface TeamModalProps {
   isOpen: boolean;
   onClose: () => void;
   initialCode?: string;
+  initialTab?: 'overview' | 'invite' | 'create' | 'join';
 }
 
 export const TeamModal: React.FC<TeamModalProps> = ({
   isOpen,
   onClose,
   initialCode = '',
+  initialTab,
 }) => {
   const { user, signInWithGoogle, signInWithEmail, signUpWithEmail } = useAuth();
   const {
@@ -100,8 +102,10 @@ export const TeamModal: React.FC<TeamModalProps> = ({
     if (resolvedCode) {
       setJoinCodeInput(resolvedCode);
       setTab('join');
+    } else if (isOpen && initialTab) {
+      setTab(initialTab);
     }
-  }, [initialCode, isOpen]);
+  }, [initialCode, initialTab, isOpen]);
 
   // Auto-join team once user is authenticated and a pending join code exists
   useEffect(() => {
@@ -704,8 +708,19 @@ export const TeamModal: React.FC<TeamModalProps> = ({
                                 )}
                                 <button
                                   type="button"
-                                  onClick={() => removeMember(m.id)}
-                                  className="p-1 text-slate-400 hover:text-red-600 rounded transition-colors"
+                                  onClick={async () => {
+                                    if (!confirm(`Möchtest du ${m.userName || 'dieses Mitglied'} wirklich aus dem Team "${currentOrganization.name}" entfernen?`)) {
+                                      return;
+                                    }
+                                    setErrorMsg(null);
+                                    try {
+                                      await removeMember(m.id);
+                                      setSuccessMsg(`${m.userName || 'Mitglied'} wurde aus dem Team entfernt.`);
+                                    } catch (err: any) {
+                                      setErrorMsg(err?.message || 'Fehler beim Entfernen des Mitglieds.');
+                                    }
+                                  }}
+                                  className="p-1 text-slate-400 hover:text-red-600 rounded transition-colors cursor-pointer"
                                   title="Mitglied entfernen"
                                 >
                                   <Trash2 className="w-3.5 h-3.5" />

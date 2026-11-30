@@ -348,7 +348,7 @@ Wichtige Schritte für Sie:
   };
 
   return (
-    <div className="fixed inset-0 z-60 overflow-y-auto bg-slate-900/80 backdrop-blur-xs flex items-center justify-center p-2 sm:p-4 print:p-0 print:bg-white print:static print:block">
+    <div className="fixed inset-0 z-[60] overflow-y-auto bg-slate-900/80 backdrop-blur-xs flex items-center justify-center p-2 sm:p-4 print:p-0 print:bg-white print:static print:block">
       <div className="relative w-full max-w-4xl bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden flex flex-col max-h-[92vh] print:max-h-none print:shadow-none print:border-none print:w-full print:rounded-none">
         
         {/* Modal Top Control Bar (Screen only, hidden on print) */}
@@ -488,8 +488,7 @@ Wichtige Schritte für Sie:
           
           {/* DIN A4 PAPER SHEET */}
           <div
-            id="polaris-print-sheet"
-            className="max-w-[760px] mx-auto bg-white p-6 sm:p-10 rounded-xl shadow-lg border border-slate-200 text-slate-900 font-sans print:border-none print:shadow-none print:p-0 print:max-w-none print:w-full"
+            className="polaris-print-sheet max-w-[760px] mx-auto bg-white p-6 sm:p-10 rounded-xl shadow-lg border border-slate-200 text-slate-900 font-sans print:border-none print:shadow-none print:p-0 print:max-w-none print:w-full"
           >
             
             {/* ========================================================== */}

@@ -74,7 +74,7 @@ Mit freundlichen Grüßen,
         </div>
 
         {/* Scrollable Content */}
-        <div className="p-6 overflow-y-auto space-y-6 text-slate-300 text-xs sm:text-sm leading-relaxed">
+        <div className="polaris-print-sheet p-6 overflow-y-auto space-y-6 text-slate-300 text-xs sm:text-sm leading-relaxed print:overflow-visible print:text-slate-900 print:bg-white">
           
           {/* Summary Box */}
           <div className="p-4 rounded-xl bg-emerald-950/30 border border-emerald-500/30 space-y-2">

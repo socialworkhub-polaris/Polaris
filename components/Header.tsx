@@ -53,6 +53,7 @@ export const Header: React.FC<HeaderProps> = ({
   const [isNewsletterOpen, setIsNewsletterOpen] = useState(false);
   const [isUpdatesOpen, setIsUpdatesOpen] = useState(false);
   const [isTeamModalOpen, setIsTeamModalOpen] = useState(false);
+  const [teamModalTab, setTeamModalTab] = useState<'overview' | 'invite' | 'create' | 'join'>('overview');
   const [isShowcaseOpen, setIsShowcaseOpen] = useState(false);
   const [isOffline, setIsOffline] = useState(false);
   const { lang, setLang, t } = useLanguage();
@@ -103,8 +104,10 @@ export const Header: React.FC<HeaderProps> = ({
       closeAllModals();
       setIsLicenseOpen(true);
     };
-    const handleOpenTeam = () => {
+    const handleOpenTeam = (e?: Event) => {
+      const customEvent = e as CustomEvent<{ tab?: 'overview' | 'invite' | 'create' | 'join' }>;
       closeAllModals();
+      setTeamModalTab(customEvent?.detail?.tab || 'overview');
       setIsTeamModalOpen(true);
     };
     const handleOpenNewsletter = () => {
@@ -244,8 +247,8 @@ export const Header: React.FC<HeaderProps> = ({
                 </button>
               )}
 
-              {/* 3. Updates & News Dropdown (Links) */}
-              <div ref={updatesDropdownRef} className="relative shrink-0">
+              {/* 3. Updates & News Dropdown (Links, Desktop/Tablet) */}
+              <div ref={updatesDropdownRef} className="relative shrink-0 hidden md:block">
                 <button
                   type="button"
                   onClick={() => setIsUpdatesOpen(!isUpdatesOpen)}
@@ -345,7 +348,7 @@ export const Header: React.FC<HeaderProps> = ({
                 )}
               </div>
 
-              {/* 4. Lizenz erwerben Button (Links) */}
+              {/* 4. Lizenz erwerben Button (Links, Desktop/Tablet) */}
               {!isLicensed && (
                 <button
                   type="button"
@@ -353,7 +356,7 @@ export const Header: React.FC<HeaderProps> = ({
                     closeAllModals();
                     setIsLicenseOpen(true);
                   }}
-                  className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-emerald-300 hover:text-white bg-emerald-950/40 hover:bg-emerald-900/60 border border-emerald-700/60 rounded-lg transition-colors cursor-pointer text-xs font-medium shrink-0"
+                  className="hidden md:inline-flex items-center gap-1.5 px-2.5 py-1.5 text-emerald-300 hover:text-white bg-emerald-950/40 hover:bg-emerald-900/60 border border-emerald-700/60 rounded-lg transition-colors cursor-pointer text-xs font-medium shrink-0"
                   title="Team-Lizenz für Träger & Einrichtungen"
                 >
                   <CreditCard className="w-3.5 h-3.5 text-emerald-400" />
@@ -393,10 +396,11 @@ export const Header: React.FC<HeaderProps> = ({
                 type="button"
                 onClick={() => {
                   closeAllModals();
-                  setIsShowcaseOpen(true);
+                  setTeamModalTab('create');
+                  setIsTeamModalOpen(true);
                 }}
                 className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 bg-indigo-950/40 hover:bg-indigo-900/60 text-indigo-200 hover:text-white border border-indigo-700/60 rounded-lg transition-colors cursor-pointer text-xs font-medium shrink-0"
-                title="Schwarzes Brett & Dienstübergabe (Träger- & Team-Funktion)"
+                title="Schwarzes Brett & Dienstübergabe (Team erstellen oder beitreten)"
               >
                 <ClipboardList className="w-3.5 h-3.5 text-indigo-400" />
                 <span className="hidden sm:inline">Schwarzes Brett</span>
@@ -465,6 +469,7 @@ export const Header: React.FC<HeaderProps> = ({
       <TeamModal
         isOpen={isTeamModalOpen}
         onClose={() => setIsTeamModalOpen(false)}
+        initialTab={teamModalTab}
       />
     </header>
   );

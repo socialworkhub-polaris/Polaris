@@ -186,7 +186,7 @@ export const ClientPrintModal: React.FC<ClientPrintModalProps> = ({
           </div>
 
           {/* Printable Sheet Canvas */}
-          <div className="p-8 sm:p-10 space-y-6 text-slate-900 bg-white print:p-0 print:m-0 print:space-y-4">
+          <div className="polaris-print-sheet p-8 sm:p-10 space-y-6 text-slate-900 bg-white print:p-0 print:m-0 print:space-y-4">
             {/* Sheet Header */}
             <div className="border-b-2 border-slate-900 pb-4 flex items-start justify-between">
               <div>

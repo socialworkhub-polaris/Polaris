@@ -79,6 +79,7 @@ export const TeamFeatureShowcaseModal: React.FC<TeamFeatureShowcaseModalProps> =
 
   const handleStartCheckout = async () => {
     if (!user) {
+      onClose();
       if (typeof window !== 'undefined') {
         window.dispatchEvent(new CustomEvent('polaris:open-auth'));
       }
@@ -107,6 +108,7 @@ export const TeamFeatureShowcaseModal: React.FC<TeamFeatureShowcaseModalProps> =
 
   const handleStartTrial = () => {
     if (!user) {
+      onClose();
       if (typeof window !== 'undefined') {
         window.dispatchEvent(new CustomEvent('polaris:open-auth'));
       }

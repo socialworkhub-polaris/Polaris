@@ -530,7 +530,7 @@ export const TeamHubModal: React.FC<TeamHubModalProps> = ({
                 {!isPosting && (
                   <button
                     type="button"
-                    onClick={() => setIsPosting(true)}
+                    onClick={() => { setErrorMsg(null); setIsPosting(true); }}
                     className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-blue-600 hover:bg-blue-500 text-white font-semibold rounded-xl text-xs shadow-xs transition cursor-pointer shrink-0"
                   >
                     <Plus className="w-4 h-4" />
@@ -538,6 +538,12 @@ export const TeamHubModal: React.FC<TeamHubModalProps> = ({
                   </button>
                 )}
               </div>
+
+              {!isPosting && errorMsg && (
+                <div className="p-2.5 bg-rose-50 border border-rose-200 text-rose-700 text-xs rounded-lg">
+                  {errorMsg}
+                </div>
+              )}
 
               {/* Posting Form */}
               {isPosting && (
@@ -696,7 +702,14 @@ export const TeamHubModal: React.FC<TeamHubModalProps> = ({
                             <div className="flex items-center gap-1 shrink-0">
                               <button
                                 type="button"
-                                onClick={() => togglePinAnnouncement(item.id, item.isPinned)}
+                                onClick={async () => {
+                                  setErrorMsg(null);
+                                  try {
+                                    await togglePinAnnouncement(item.id, item.isPinned);
+                                  } catch (err: any) {
+                                    setErrorMsg(err?.message || 'Fehler beim Anheften des Aushangs.');
+                                  }
+                                }}
                                 title={item.isPinned ? 'Anheften aufheben' : 'Oben anheften'}
                                 className={`p-1.5 rounded-lg border transition cursor-pointer ${
                                   item.isPinned
@@ -708,7 +721,15 @@ export const TeamHubModal: React.FC<TeamHubModalProps> = ({
                               </button>
                               <button
                                 type="button"
-                                onClick={() => deleteAnnouncement(item.id)}
+                                onClick={async () => {
+                                  if (!confirm('Möchtest du diesen Aushang wirklich löschen?')) return;
+                                  setErrorMsg(null);
+                                  try {
+                                    await deleteAnnouncement(item.id);
+                                  } catch (err: any) {
+                                    setErrorMsg(err?.message || 'Fehler beim Löschen des Aushangs.');
+                                  }
+                                }}
                                 title="Aushang löschen"
                                 className="p-1.5 rounded-lg border bg-white text-slate-400 hover:text-rose-600 border-slate-200 transition cursor-pointer"
                               >
@@ -786,7 +807,7 @@ export const TeamHubModal: React.FC<TeamHubModalProps> = ({
                 {!isCreatingEvent && (
                   <button
                     type="button"
-                    onClick={() => setIsCreatingEvent(true)}
+                    onClick={() => { setCalendarErrorMsg(null); setIsCreatingEvent(true); }}
                     className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-blue-600 hover:bg-blue-500 text-white font-semibold rounded-xl text-xs shadow-xs transition cursor-pointer shrink-0"
                   >
                     <Plus className="w-4 h-4" />
@@ -794,6 +815,12 @@ export const TeamHubModal: React.FC<TeamHubModalProps> = ({
                   </button>
                 )}
               </div>
+
+              {!isCreatingEvent && calendarErrorMsg && (
+                <div className="p-2.5 bg-rose-50 border border-rose-200 text-rose-700 text-xs rounded-lg">
+                  {calendarErrorMsg}
+                </div>
+              )}
 
               {/* Event Creation Form */}
               {isCreatingEvent && (
@@ -893,7 +920,7 @@ export const TeamHubModal: React.FC<TeamHubModalProps> = ({
                         className="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg focus:outline-hidden focus:ring-2 focus:ring-blue-500 bg-white"
                       >
                         <option value="">Keine Einrichtung verknüpfen</option>
-                        {(facilities || []).slice(0, 80).map((f) => (
+                        {(facilities || []).map((f) => (
                           <option key={f.id} value={f.id}>
                             {f.name} ({f.district})
                           </option>
@@ -1159,7 +1186,15 @@ export const TeamHubModal: React.FC<TeamHubModalProps> = ({
                             {canManage && (
                               <button
                                 type="button"
-                                onClick={() => deleteCalendarEvent(ev.id)}
+                                onClick={async () => {
+                                  if (!confirm('Möchtest du diesen Kalendereintrag wirklich löschen?')) return;
+                                  setCalendarErrorMsg(null);
+                                  try {
+                                    await deleteCalendarEvent(ev.id);
+                                  } catch (err: any) {
+                                    setCalendarErrorMsg(err?.message || 'Fehler beim Löschen des Termins.');
+                                  }
+                                }}
                                 title="Termin löschen"
                                 className="p-1 text-slate-400 hover:text-rose-600 rounded-lg hover:bg-rose-50 transition cursor-pointer"
                               >

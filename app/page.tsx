@@ -279,6 +279,34 @@ export default function Home() {
 
      {/* Main Split-View Workspace */}
       <main className="w-full relative flex-1">
+        {/* Mobile View Switcher (feste Tab-Leiste oberhalb der FilterBar) */}
+        <div className="lg:hidden bg-white border-b border-slate-200 px-3 py-2 flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setMobileTab('list')}
+            className={`flex-1 flex items-center justify-center gap-1.5 py-1.5 px-3 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+              mobileTab === 'list'
+                ? 'bg-blue-600 text-white shadow-xs'
+                : 'bg-slate-100 text-slate-600 hover:text-slate-900'
+            }`}
+          >
+            <List className="w-3.5 h-3.5" />
+            <span>Liste ({filteredFacilities.length})</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setMobileTab('map')}
+            className={`flex-1 flex items-center justify-center gap-1.5 py-1.5 px-3 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+              mobileTab === 'map'
+                ? 'bg-blue-600 text-white shadow-xs'
+                : 'bg-slate-100 text-slate-600 hover:text-slate-900'
+            }`}
+          >
+            <MapIcon className="w-3.5 h-3.5" />
+            <span>Karte</span>
+          </button>
+        </div>
+
         {/* Left Column: Filter Facets & Directory Card List */}
         <div
           className={`w-full lg:w-[50%] xl:w-[48%] flex flex-col border-r border-slate-200 bg-white z-10 ${
@@ -338,32 +366,6 @@ export default function Home() {
               }))
             }
           />
-        </div>
-
-        {/* Mobile View Switcher */}
-        <div className="lg:hidden fixed bottom-14 left-1/2 -translate-x-1/2 z-30 bg-slate-900/90 backdrop-blur-md p-1 rounded-full shadow-2xl border border-slate-700 flex items-center gap-1">
-          <button
-            onClick={() => setMobileTab('list')}
-            className={`flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-bold transition-all ${
-              mobileTab === 'list'
-                ? 'bg-blue-600 text-white shadow-md'
-                : 'text-slate-300 hover:text-white'
-            }`}
-          >
-            <List className="w-3.5 h-3.5" />
-            <span>Liste ({filteredFacilities.length})</span>
-          </button>
-          <button
-            onClick={() => setMobileTab('map')}
-            className={`flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-bold transition-all ${
-              mobileTab === 'map'
-                ? 'bg-blue-600 text-white shadow-md'
-                : 'text-slate-300 hover:text-white'
-            }`}
-          >
-            <MapIcon className="w-3.5 h-3.5" />
-            <span>Karte</span>
-          </button>
         </div>
       </main>
 

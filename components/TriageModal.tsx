@@ -117,6 +117,7 @@ export default function TriageModal({ isOpen, onClose, facilities = [] }: Triage
   const [originalResult, setOriginalResult] = useState<TriageResponse | null>(null);
   const [selectedLang, setSelectedLang] = useState<"de" | "uk" | "en" | "pl" | "ar" | "ru">("de");
   const [translating, setTranslating] = useState<boolean>(false);
+  const [translationError, setTranslationError] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
 
@@ -283,6 +284,7 @@ export default function TriageModal({ isOpen, onClose, facilities = [] }: Triage
 
   const handleLanguageChange = async (targetLang: 'de' | 'uk' | 'en' | 'pl' | 'ar' | 'ru') => {
     if (!originalResult || targetLang === selectedLang) return;
+    setTranslationError(null);
     if (targetLang === 'de') {
       setResult(originalResult);
       setSelectedLang('de');
@@ -305,14 +307,19 @@ export default function TriageModal({ isOpen, onClose, facilities = [] }: Triage
           targetLanguage: targetLang,
         }),
       });
-      if (!res.ok) throw new Error('Translation failed');
+      if (!res.ok) {
+        const errData = await res.json().catch(() => null);
+        throw new Error(errData?.error || 'Übersetzung fehlgeschlagen. Bitte später erneut versuchen.');
+      }
       const data = await res.json();
       if (data.translated) {
         setResult(data.translated);
         setSelectedLang(targetLang);
+      } else {
+        throw new Error('Keine übersetzten Daten erhalten.');
       }
     } catch (err: any) {
-      console.warn('Translation error:', err);
+      setTranslationError(err?.message || 'Übersetzung konnte nicht geladen werden.');
     } finally {
       setTranslating(false);
     }
@@ -1167,7 +1174,8 @@ const handlePrint = () => {
               </div>
 
               {/* 1-Click Multi-Language Translation Pills */}
-              <div className="flex items-center justify-between flex-wrap gap-2 p-2.5 bg-slate-50 border border-slate-200 rounded-xl print:hidden">
+              <div className="space-y-2 print:hidden">
+                <div className="flex items-center justify-between flex-wrap gap-2 p-2.5 bg-slate-50 border border-slate-200 rounded-xl">
                 <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-700">
                   <Globe className="w-4 h-4 text-blue-600" />
                   <span>Klienten-Sprache / Translation:</span>
@@ -1200,6 +1208,13 @@ const handlePrint = () => {
                     </button>
                   ))}
                 </div>
+                </div>
+                {translationError && (
+                  <div className="flex items-center gap-2 p-2.5 text-xs text-red-700 bg-red-50 border border-red-200 rounded-lg">
+                    <AlertCircle className="w-4 h-4 shrink-0" />
+                    <span>{translationError}</span>
+                  </div>
+                )}
               </div>
 
               {/* Offline & Deterministischer Basis-Status Badge */}

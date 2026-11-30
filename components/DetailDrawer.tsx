@@ -143,7 +143,7 @@ Hinweis f. Fallführung: ${facility.internalWorkerNotes}`;
       />
 
       {/* Slide-over Drawer Panel */}
-      <div className="absolute inset-y-0 right-0 max-w-full flex pl-10">
+      <div className="absolute inset-y-0 right-0 max-w-full flex pl-0 sm:pl-10">
         <div className="w-screen max-w-2xl bg-white shadow-2xl flex flex-col animate-in slide-in-from-right duration-200 border-l border-slate-200">
           {/* Header */}
           <div className="p-5 bg-slate-900 text-white flex items-start justify-between gap-4 border-b border-slate-800">
@@ -220,7 +220,7 @@ Hinweis f. Fallführung: ${facility.internalWorkerNotes}`;
                   className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium bg-white text-slate-700 hover:text-slate-900 border border-slate-300 rounded-lg shadow-sm transition-colors cursor-pointer"
                 >
                   {copied ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5 text-slate-500" />}
-                  <span>{copied ? 'Kopiert!' : 'Aktenvermerk'}</span>
+                  <span>{copied ? 'Kopiert!' : 'Aktenvermerk kopieren'}</span>
                 </button>
                 <button
                   onClick={() => onOpenPrint(facility)}
@@ -481,6 +481,11 @@ Hinweis f. Fallführung: ${facility.internalWorkerNotes}`;
             <PersonalNotesSection
               facilityId={facility.id}
               facilityName={facility.name}
+              onOpenAuth={() => {
+                if (typeof window !== 'undefined') {
+                  window.dispatchEvent(new CustomEvent('polaris:open-auth'));
+                }
+              }}
             />
 
             {/* Shared Team Intelligence */}
@@ -511,7 +516,7 @@ Hinweis f. Fallführung: ${facility.internalWorkerNotes}`;
                 title="Adresse und Infos in Zwischenablage kopieren"
               >
                 {copied ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5 text-slate-500" />}
-                <span>{copied ? 'Kopiert!' : 'Kopieren'}</span>
+                <span>{copied ? 'Kopiert!' : 'Info für Chat/WhatsApp kopieren'}</span>
               </button>
             </div>
 

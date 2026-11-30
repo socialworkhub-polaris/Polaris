@@ -239,7 +239,7 @@ export default function UserMenu() {
         </button>
 
         {isOpen && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4 overflow-y-auto">
+          <div className="fixed inset-0 z-[70] flex items-center justify-center bg-black/50 backdrop-blur-sm p-4 overflow-y-auto">
             <div className="relative w-full max-w-md rounded-xl bg-white p-6 shadow-2xl border border-slate-200 my-8">
               <button
                 onClick={() => {
@@ -580,7 +580,7 @@ export default function UserMenu() {
 
       {/* Edit Profile Modal */}
       {isProfileModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4 overflow-y-auto">
+        <div className="fixed inset-0 z-[70] flex items-center justify-center bg-black/50 backdrop-blur-sm p-4 overflow-y-auto">
           <div className="relative w-full max-w-md rounded-xl bg-slate-900 border border-slate-700 p-6 shadow-2xl text-slate-200">
             <button
               onClick={() => setIsProfileModalOpen(false)}
