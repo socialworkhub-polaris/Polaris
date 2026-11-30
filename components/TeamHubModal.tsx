@@ -294,10 +294,10 @@ export const TeamHubModal: React.FC<TeamHubModalProps> = ({
     if (!title.trim() || !content.trim()) return;
 
     if (announcementPii.hasPII) {
-      const confirmPost = confirm(
-        `⚠️ Sozialgeheimnis (§ 35 SGB I / § 203 StGB):\n\nDer Aushang enthält möglicherweise personenbezogene Daten (${announcementPii.detectedTypes.join(', ')}).\n\nBitte keine Klientennamen oder privaten Daten am Schwarzen Brett veröffentlichen.\n\nTrotzdem aushängen?`
+      setErrorMsg(
+        `DSGVO-Schutz (§ 35 SGB I / § 203 StGB): Bitte entferne personenbezogene Daten (${announcementPii.detectedTypes.join(', ')}), bevor der Aushang veröffentlicht wird.`
       );
-      if (!confirmPost) return;
+      return;
     }
 
     setSubmitting(true);
@@ -589,14 +589,14 @@ export const TeamHubModal: React.FC<TeamHubModalProps> = ({
 
                   {/* PII & Sozialgeheimnis Hint */}
                   {announcementPii.hasPII && (
-                    <div className="p-2.5 bg-amber-50 border border-amber-300 rounded-lg text-[11px] text-amber-900 space-y-1">
-                      <div className="flex items-center gap-1.5 font-bold text-amber-800">
-                        <ShieldAlert className="w-3.5 h-3.5 text-amber-600 shrink-0" />
-                        <span>Sozialdatenschutz-Hinweis (§ 35 SGB I / § 203 StGB)</span>
+                    <div className="p-2.5 bg-red-50 border border-red-300 rounded-lg text-[11px] text-red-900 space-y-1">
+                      <div className="flex items-center gap-1.5 font-bold text-red-800">
+                        <ShieldAlert className="w-3.5 h-3.5 text-red-600 shrink-0" />
+                        <span>DSGVO-Blockade (§ 35 SGB I / § 203 StGB)</span>
                       </div>
                       <p>
-                        Mögliche personenbezogene Daten erkannt: <strong>{announcementPii.detectedTypes.join(', ')}</strong>.
-                        Bitte keine Klientennamen, Geburtsdaten oder privaten Kontaktdaten am Schwarzen Brett veröffentlichen.
+                        Personenbezogene Daten erkannt: <strong>{announcementPii.detectedTypes.join(', ')}</strong>.
+                        Bitte entferne Klientennamen, Geburtsdaten oder private Kontaktdaten, bevor du den Aushang speicherst.
                       </p>
                     </div>
                   )}
@@ -639,7 +639,7 @@ export const TeamHubModal: React.FC<TeamHubModalProps> = ({
 
                       <button
                         type="submit"
-                        disabled={submitting}
+                        disabled={submitting || announcementPii.hasPII}
                         className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-blue-600 hover:bg-blue-500 text-white font-semibold rounded-lg text-xs transition cursor-pointer disabled:opacity-50"
                       >
                         <Send className="w-3.5 h-3.5" />

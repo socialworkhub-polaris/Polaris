@@ -6,6 +6,7 @@ import { MOCK_FACILITIES } from '@/data/facilities';
 import { supabase, fetchFacilitiesFromSupabase } from '@/lib/supabase';
 import { checkRateLimit } from '@/lib/rateLimit';
 import { executeStructuredPrompt } from '@/lib/ai/gateway';
+import { scanTextForPII } from '@/lib/compliance/piiScanner';
 import {
   prefilterRelevantFacilities,
   generateDeterministicTriage,
@@ -108,6 +109,7 @@ export async function POST(req: Request) {
   let fallbackMessage = '';
   const currentMonth = new Date().toISOString().slice(0, 7);
   let usageInfo = { allowed: true, unlimited: false, used: 0, max: 3 };
+  let authenticatedUserClient: ReturnType<typeof createClient<any>> | null = null;
 
   if (!token) {
     isDeterministicFallback = true;
@@ -120,7 +122,7 @@ export async function POST(req: Request) {
       fallbackReason = 'AUTH_REQUIRED';
       fallbackMessage = 'Sitzung abgelaufen. Deterministischer 0-Token Stufenplan aktiv. Bitte erneut anmelden für KI-Funktionen.';
     } else {
-      // 3. Monthly Triage Quota Check (Max 3 / Month for free users)
+      // 3. Monthly Triage Quota Check (non-incrementing pre-check; increment happens only after AI succeeds)
       try {
         const userClient = createClient(
           process.env.NEXT_PUBLIC_SUPABASE_URL || '',
@@ -130,13 +132,13 @@ export async function POST(req: Request) {
           }
         );
 
-        const { data: limitData, error: limitErr } = await userClient.rpc('check_and_increment_triage', {
+        const { data: statusData, error: statusErr } = await userClient.rpc('get_triage_status', {
           p_month_year: currentMonth,
           p_max_allowed: 3,
         });
 
-        if (limitErr) {
-          console.warn('RPC check_and_increment_triage fallback:', limitErr.message);
+        if (statusErr) {
+          console.warn('RPC get_triage_status fallback:', statusErr.message);
           const { data: row } = await userClient
             .from('user_triage_usage')
             .select('count')
@@ -151,24 +153,18 @@ export async function POST(req: Request) {
             fallbackMessage = 'Du hast deine 3 kostenlosen KI-Triagen für diesen Monat aufgebraucht. Deterministischer 0-Token Stufenplan aktiv (unbegrenzt nutzbar).';
             usageInfo = { allowed: false, unlimited: false, used: currentCount, max: 3 };
           } else {
-            await userClient.from('user_triage_usage').upsert(
-              {
-                user_id: userData.user.id,
-                month_year: currentMonth,
-                count: currentCount + 1,
-                updated_at: new Date().toISOString(),
-              },
-              { onConflict: 'user_id,month_year' }
-            );
-            usageInfo = { allowed: true, unlimited: false, used: currentCount + 1, max: 3 };
+            usageInfo = { allowed: true, unlimited: false, used: currentCount, max: 3 };
+            authenticatedUserClient = userClient;
           }
-        } else if (limitData) {
-          if (!limitData.allowed) {
+        } else if (statusData) {
+          if (!statusData.allowed) {
             isDeterministicFallback = true;
             fallbackReason = 'LIMIT_REACHED';
             fallbackMessage = 'Du hast deine 3 kostenlosen KI-Triagen für diesen Monat aufgebraucht. Deterministischer 0-Token Stufenplan aktiv (unbegrenzt nutzbar).';
+          } else {
+            authenticatedUserClient = userClient;
           }
-          usageInfo = limitData;
+          usageInfo = statusData;
         }
       } catch (err) {
         console.warn('Could not verify triage quota:', err);
@@ -181,6 +177,18 @@ export async function POST(req: Request) {
     input = await req.json();
   } catch {
     return NextResponse.json({ error: 'Ungültige Anfrage' }, { status: 400 });
+  }
+
+  const piiScan = scanTextForPII(input.notes);
+  if (piiScan.hasPII) {
+    return NextResponse.json(
+      {
+        error: 'DSGVO_PII_DETECTED',
+        message: `Datenschutz-Schutz (§ 35 SGB I / DSGVO): Bitte entferne personenbezogene Daten (${piiScan.detectedTypes.join(', ')}) aus den Notizen, bevor die Anfrage verarbeitet wird.`,
+        detectedTypes: piiScan.detectedTypes,
+      },
+      { status: 400 }
+    );
   }
 
   // Load facilities: try Supabase first, fallback to MOCK_FACILITIES
@@ -317,6 +325,21 @@ Klientendaten:
         ...fallback,
         usage: usageInfo,
       });
+    }
+
+    // Increment triage quota only after AI inference succeeded
+    if (authenticatedUserClient) {
+      try {
+        const { data: incData, error: incErr } = await authenticatedUserClient.rpc('check_and_increment_triage', {
+          p_month_year: currentMonth,
+          p_max_allowed: 3,
+        });
+        if (!incErr && incData) {
+          usageInfo = incData;
+        }
+      } catch (incCatchErr) {
+        console.warn('Could not increment triage usage after AI success:', incCatchErr);
+      }
     }
 
     const parsed = aiResult.data;

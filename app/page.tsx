@@ -11,6 +11,7 @@ import { MOCK_FACILITIES } from '@/data/facilities';
 import { Facility, FilterState, BerlinDistrict } from '@/types/facility';
 import { List, Map as MapIcon } from 'lucide-react';
 import { useBookmarks } from '@/lib/useBookmarks';
+import { useAuth } from '@/lib/AuthContext';
 import TriageModal from '@/components/TriageModal';
 import EmergencyBar from '@/components/EmergencyBar';
 import { TeamModal } from '@/components/TeamModal';
@@ -31,6 +32,7 @@ const INITIAL_FILTERS: FilterState = {
 };
 
 export default function Home() {
+  const { user } = useAuth();
   const { isBookmarked } = useBookmarks();
   const [showOnlyBookmarks, setShowOnlyBookmarks] = useState(false);
   const [facilities, setFacilities] = useState<Facility[]>(MOCK_FACILITIES);
@@ -79,12 +81,31 @@ export default function Home() {
     if (typeof window !== 'undefined') {
       const params = new URLSearchParams(window.location.search);
       const code = params.get('join');
-      if (code) {
-        setJoinCode(code.trim().toUpperCase());
+      if (code && code.trim()) {
+        const normalized = code.trim().toUpperCase();
+        try {
+          localStorage.setItem('polaris_pending_join_code', normalized);
+        } catch {
+          // ignore storage errors
+        }
+        setJoinCode(normalized);
         setIsDeepLinkJoinOpen(true);
       }
     }
   }, []);
+
+  useEffect(() => {
+    if (!user || typeof window === 'undefined') return;
+    try {
+      const pending = localStorage.getItem('polaris_pending_join_code');
+      if (pending && pending.trim()) {
+        setJoinCode(pending.trim().toUpperCase());
+        setIsDeepLinkJoinOpen(true);
+      }
+    } catch {
+      // ignore storage errors
+    }
+  }, [user]);
 
   // Load facilities from /api/facilities (Notion or Mock fallback)
   const loadFacilities = async () => {

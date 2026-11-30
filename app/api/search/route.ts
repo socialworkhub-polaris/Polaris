@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { checkRateLimit } from '@/lib/rateLimit';
+import { supabase } from '@/lib/supabase';
 
 export async function POST(req: Request) {
   // Rate limit: max 20 searches per 10 minutes per IP
@@ -9,6 +10,18 @@ export async function POST(req: Request) {
       { error: `Zu viele Suchanfragen. Bitte in ${rateLimit.resetInSec} Sekunden erneut versuchen.` },
       { status: 429 }
     );
+  }
+
+  // Authentication check
+  const authHeader = req.headers.get('authorization') || '';
+  const token = authHeader.replace(/^Bearer\s+/i, '').trim();
+  if (!token) {
+    return NextResponse.json({ error: 'Nicht autorisiert. Bitte melde dich an.' }, { status: 401 });
+  }
+
+  const { data: userData, error: userError } = await supabase.auth.getUser(token);
+  if (userError || !userData?.user) {
+    return NextResponse.json({ error: 'Ungültige oder abgelaufene Sitzung. Bitte erneut anmelden.' }, { status: 401 });
   }
 
   try {

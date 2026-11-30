@@ -48,13 +48,18 @@ export function getBVGRouteUrl(destination: string): string {
 
 /**
  * Generates a Google Maps Transit (ÖPNV) directions URL.
- * When GPS coordinates [lat, lng] are provided, they are prioritized for 100% accurate,
- * fail-safe transit routing without Google Maps POI name mismatch or hallucinated paths.
+ * Prioritizes the exact address/name query string so Google Maps routes to the precise
+ * street address rather than imprecise fallback district coordinates.
  */
 export function getTransitDirectionsUrl(
   destination: string,
   coordinates?: [number, number] | null
 ): string {
+  const cleanDest = (destination || '').trim();
+  if (cleanDest.length > 0) {
+    return `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(cleanDest)}&travelmode=transit`;
+  }
+
   if (
     coordinates &&
     coordinates.length === 2 &&
@@ -67,6 +72,5 @@ export function getTransitDirectionsUrl(
     return `https://www.google.com/maps/dir/?api=1&destination=${coordinates[0]},${coordinates[1]}&travelmode=transit`;
   }
 
-  const cleanDest = destination.trim();
-  return `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(cleanDest)}&travelmode=transit`;
+  return 'https://www.google.com/maps/dir/?api=1&destination=Berlin&travelmode=transit';
 }

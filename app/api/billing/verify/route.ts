@@ -30,20 +30,45 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: 'NOT_PAID', message: 'Zahlung noch nicht abgeschlossen.' }, { status: 400 });
     }
 
-    const targetOrgId = organizationId || session.metadata?.organizationId;
-    if (!targetOrgId) {
-      return NextResponse.json({ error: 'NO_ORG', message: 'Keine Organisation zugeordnet.' }, { status: 400 });
+    const sessionOrgId = session.metadata?.organizationId;
+    if (!sessionOrgId) {
+      return NextResponse.json(
+        { error: 'NO_ORG', message: 'Keine Organisation in der Zahlungs-Session zugeordnet.' },
+        { status: 400 }
+      );
+    }
+
+    const targetOrgId = organizationId || sessionOrgId;
+    if (sessionOrgId !== targetOrgId) {
+      return NextResponse.json(
+        { error: 'ORG_MISMATCH', message: 'Organisations-ID stimmt nicht mit der Zahlungs-Session überein.' },
+        { status: 403 }
+      );
     }
 
     const customerId = (session.customer as string) || null;
     const subscriptionId = (session.subscription as string) || null;
 
-    // 1. Try updating with user client (user is admin)
+    // 1. Verify user is admin of targetOrgId before any update
     const userClient = createClient(
       process.env.NEXT_PUBLIC_SUPABASE_URL || '',
       process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || '',
       { global: { headers: { Authorization: `Bearer ${token}` } } }
     );
+
+    const { data: membership, error: memberErr } = await userClient
+      .from('organization_members')
+      .select('role')
+      .eq('organization_id', targetOrgId)
+      .eq('user_id', userData.user.id)
+      .maybeSingle();
+
+    if (memberErr || !membership || membership.role !== 'admin') {
+      return NextResponse.json(
+        { error: 'FORBIDDEN', message: 'Nur Team-Admins können diese Organisation verifizieren.' },
+        { status: 403 }
+      );
+    }
 
     const { error: userUpdateErr } = await userClient
       .from('organizations')

@@ -113,10 +113,10 @@ export const TeamNotesSection: React.FC<TeamNotesSectionProps> = ({
     if (!content.trim()) return;
 
     if (piiCheck.hasPII) {
-      const confirmSave = confirm(
-        `⚠️ Sozialgeheimnis (§ 35 SGB I / § 203 StGB):\n\nDer Text enthält möglicherweise personenbezogene Daten (${piiCheck.detectedTypes.join(', ')}).\n\nBitte achte darauf, keine Klientennamen, Geburtsdaten oder privaten Kontaktdaten in Team-Notizen zu hinterlegen.\n\nTrotzdem speichern?`
+      setErrorMsg(
+        `DSGVO-Schutz (§ 35 SGB I / § 203 StGB): Bitte entferne personenbezogene Daten (${piiCheck.detectedTypes.join(', ')}), bevor die Team-Notiz gespeichert wird.`
       );
-      if (!confirmSave) return;
+      return;
     }
 
     setSubmitting(true);
@@ -373,14 +373,14 @@ export const TeamNotesSection: React.FC<TeamNotesSectionProps> = ({
 
           {/* PII & Sozialdatenschutz Warning */}
           {piiCheck.hasPII && (
-            <div className="p-2.5 bg-amber-50 border border-amber-300 rounded-lg text-[11px] text-amber-900 space-y-1">
-              <div className="flex items-center gap-1.5 font-bold text-amber-800">
-                <ShieldAlert className="w-3.5 h-3.5 text-amber-600 shrink-0" />
-                <span>Sozialdatenschutz-Hinweis (§ 35 SGB I / § 203 StGB)</span>
+            <div className="p-2.5 bg-red-50 border border-red-300 rounded-lg text-[11px] text-red-900 space-y-1">
+              <div className="flex items-center gap-1.5 font-bold text-red-800">
+                <ShieldAlert className="w-3.5 h-3.5 text-red-600 shrink-0" />
+                <span>DSGVO-Blockade (§ 35 SGB I / § 203 StGB)</span>
               </div>
               <p>
-                Mögliche personenbezogene Daten erkannt: <strong>{piiCheck.detectedTypes.join(', ')}</strong>.
-                Bitte keine Klientennamen, Geburtsdaten oder Adressen in geteilte Team-Notizen eintragen.
+                Personenbezogene Daten erkannt: <strong>{piiCheck.detectedTypes.join(', ')}</strong>.
+                Bitte entferne Klientennamen, Geburtsdaten oder private Kontaktdaten, um die Notiz zu speichern.
               </p>
             </div>
           )}
@@ -399,7 +399,7 @@ export const TeamNotesSection: React.FC<TeamNotesSectionProps> = ({
             </button>
             <button
               type="submit"
-              disabled={submitting || !content.trim()}
+              disabled={submitting || !content.trim() || piiCheck.hasPII}
               className="px-3.5 py-1.5 bg-indigo-600 hover:bg-indigo-500 text-white rounded-lg text-xs font-bold shadow-xs transition-colors disabled:opacity-50 flex items-center gap-1.5 cursor-pointer"
             >
               {submitting ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Send className="w-3.5 h-3.5" />}

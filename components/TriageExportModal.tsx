@@ -128,27 +128,27 @@ export function TriageExportModal({
 
   <div class="section">
     <div class="section-title">1. STAMMDATEN & FALLCHARAKTERISTIK</div>
-    <p>• Wohnsituation: <strong>${housingLabels[formData.housingStatus] || formData.housingStatus}</strong></p>
-    <p>• Dringlichkeit: <strong>${urgencyLabels[formData.urgency] || formData.urgency}</strong></p>
-    <p>• Aufenthaltsstatus: ${residenceLabels[formData.residenceStatus] || formData.residenceStatus}</p>
-    <p>• Bezirk: ${formData.district || 'Berlinweit'}</p>
+    <p>• Wohnsituation: <strong>${escapeHtml(housingLabels[formData.housingStatus] || formData.housingStatus)}</strong></p>
+    <p>• Dringlichkeit: <strong>${escapeHtml(urgencyLabels[formData.urgency] || formData.urgency)}</strong></p>
+    <p>• Aufenthaltsstatus: ${escapeHtml(residenceLabels[formData.residenceStatus] || formData.residenceStatus)}</p>
+    <p>• Bezirk: ${escapeHtml(formData.district || 'Berlinweit')}</p>
     <p>• Aktenvermerk / Kontext: ${safeNotes}</p>
   </div>
 
   <div class="section">
     <div class="section-title">2. SOZIALRECHTLICHE EINSCHÄTZUNG & RECHTSGRUNDLAGEN</div>
-    <p style="font-weight: 600; color: #1e3a8a;">${result.summary}</p>
-    <p style="margin-top: 6px; font-size: 11px; color: #475569;">${(result.legalContext || []).join(' • ')}</p>
+    <p style="font-weight: 600; color: #1e3a8a;">${escapeHtml(result.summary)}</p>
+    <p style="margin-top: 6px; font-size: 11px; color: #475569;">${(result.legalContext || []).map((l) => escapeHtml(l)).join(' • ')}</p>
   </div>
 
   <div class="section">
     <div class="section-title">3. INTERVENTIONS- UND STUFENPLAN</div>
     ${result.steps.map((s, idx) => `
       <div class="step">
-        <strong style="color: #1e40af;">Stufe ${idx + 1}: ${s.title}</strong>
-        <p style="margin: 4px 0;">${s.action}</p>
-        ${s.requiredDocs && s.requiredDocs.length ? `<p style="font-size: 11px; color: #475569;"><strong>Unterlagen:</strong> ${s.requiredDocs.join(', ')}</p>` : ''}
-        ${s.matchedFacilities && s.matchedFacilities.length ? `<p style="font-size: 11px; color: #047857;"><strong>Anlaufstelle:</strong> ${s.matchedFacilities.map((f: any) => `${f.name} (${typeof f.address === 'string' ? f.address : f.address?.street || ''})`).join(', ')}</p>` : ''}
+        <strong style="color: #1e40af;">Stufe ${idx + 1}: ${escapeHtml(s.title)}</strong>
+        <p style="margin: 4px 0;">${escapeHtml(s.action)}</p>
+        ${s.requiredDocs && s.requiredDocs.length ? `<p style="font-size: 11px; color: #475569;"><strong>Unterlagen:</strong> ${s.requiredDocs.map((d) => escapeHtml(d)).join(', ')}</p>` : ''}
+        ${s.matchedFacilities && s.matchedFacilities.length ? `<p style="font-size: 11px; color: #047857;"><strong>Anlaufstelle:</strong> ${s.matchedFacilities.map((f: any) => `${escapeHtml(f.name)} (${escapeHtml(typeof f.address === 'string' ? f.address : f.address?.street || '')})`).join(', ')}</p>` : ''}
       </div>
     `).join('')}
   </div>
@@ -156,11 +156,11 @@ export function TriageExportModal({
   <div class="signoff">
     <div>
       <div class="line"></div>
-      <div style="font-size: 10px; color: #64748b;">Datum & Handzeichen Fachkraft (${caseworkerName})</div>
+      <div style="font-size: 10px; color: #64748b;">Datum & Handzeichen Fachkraft (${safeWorker})</div>
     </div>
     <div>
       <div class="line"></div>
-      <div style="font-size: 10px; color: #64748b;">Kenntnisnahme Leitung (${agencyName})</div>
+      <div style="font-size: 10px; color: #64748b;">Kenntnisnahme Leitung (${safeAgency})</div>
     </div>
   </div>
 </body>
@@ -184,17 +184,17 @@ export function TriageExportModal({
   <div class="header">
     <div style="font-size: 11px; font-weight: 800; color: #64748b; text-transform: uppercase;">POLARIS • Sozialarbeiter-Kompass Berlin</div>
     <h1>Persönlicher Fahrplan für Ihre Beratung</h1>
-    <div style="color: #475569;">Datum: ${todayStr} • Bezirk: ${formData.district || 'Berlinweit'}</div>
+    <div style="color: #475569;">Datum: ${todayStr} • Bezirk: ${escapeHtml(formData.district || 'Berlinweit')}</div>
   </div>
 
   ${result.steps.map((s, idx) => `
     <div class="step">
-      <div><span class="step-num">${idx + 1}</span><strong>${s.title}</strong></div>
-      <p style="margin: 8px 0 0 32px;">${s.action}</p>
+      <div><span class="step-num">${idx + 1}</span><strong>${escapeHtml(s.title)}</strong></div>
+      <p style="margin: 8px 0 0 32px;">${escapeHtml(s.action)}</p>
       ${s.requiredDocs && s.requiredDocs.length ? `
         <div class="docs" style="margin-left: 32px;">
           <strong style="display:block; margin-bottom: 6px; font-size: 12px;">Bitte mitbringen (Checkliste):</strong>
-          ${s.requiredDocs.map(d => `<div style="margin-bottom: 4px;">☐ ${d}</div>`).join('')}
+          ${s.requiredDocs.map(d => `<div style="margin-bottom: 4px;">☐ ${escapeHtml(d)}</div>`).join('')}
         </div>
       ` : ''}
       ${s.matchedFacilities && s.matchedFacilities.length ? `
@@ -202,9 +202,9 @@ export function TriageExportModal({
           <strong style="font-size: 12px;">Hierhin können Sie sich wenden:</strong>
           ${s.matchedFacilities.map((f: any) => `
             <div style="background: #f1f5f9; padding: 8px; border-radius: 6px; margin-top: 4px; font-size: 12px;">
-              <strong>${f.name}</strong><br>
-              📍 ${typeof f.address === 'string' ? f.address : f.address?.street || ''}, ${typeof f.address === 'object' ? f.address?.zipCode || '' : ''} Berlin<br>
-              ${f.contact?.phone ? `📞 Tel: ${f.contact.phone}` : ''}
+              <strong>${escapeHtml(f.name)}</strong><br>
+              📍 ${escapeHtml(typeof f.address === 'string' ? f.address : f.address?.street || '')}, ${escapeHtml(typeof f.address === 'object' ? f.address?.zipCode || '' : '')} Berlin<br>
+              ${f.contact?.phone ? `📞 Tel: ${escapeHtml(f.contact.phone)}` : ''}
             </div>
           `).join('')}
         </div>
@@ -656,7 +656,24 @@ Wichtige Schritte für Sie:
                   {(() => {
                     const primaryFacility = result.steps.find((s) => s.matchedFacilities && s.matchedFacilities.length > 0)?.matchedFacilities?.[0];
                     if (!primaryFacility) return null;
-                    const addrStr = typeof primaryFacility.address === 'string' ? primaryFacility.address : primaryFacility.address?.street || '';
+                    const street = typeof primaryFacility.address === 'string'
+                      ? primaryFacility.address
+                      : primaryFacility.address?.street || '';
+                    const zipCode = typeof primaryFacility.address === 'object'
+                      ? primaryFacility.address?.zipCode || ''
+                      : '';
+                    const city = (typeof primaryFacility.address === 'object' && primaryFacility.address?.city) || 'Berlin';
+                    const fullDestination = [
+                      primaryFacility.name,
+                      street,
+                      [zipCode, city].filter(Boolean).join(' '),
+                    ]
+                      .filter(Boolean)
+                      .join(', ');
+                    const displayAddress = [street, [zipCode, city].filter(Boolean).join(' ')]
+                      .filter(Boolean)
+                      .join(', ');
+
                     return (
                       <div className="mt-3 flex items-center justify-between gap-3 p-3 bg-slate-50 border border-slate-200 rounded-xl">
                         <div className="text-xs space-y-0.5">
@@ -665,13 +682,25 @@ Wichtige Schritte für Sie:
                             Direkte Navigation zur zuständigen Anlaufstelle (<strong>{primaryFacility.name}</strong>)
                           </span>
                         </div>
-                        <QRCodeCard
-                          value={getTransitDirectionsUrl(`${addrStr}, Berlin`, primaryFacility.coordinates)}
-                          label="Live-Navigation"
-                          sublabel="Scannen für Google Maps & ÖPNV"
-                          size={80}
-                          className="p-1 border-none bg-transparent shadow-none shrink-0"
-                        />
+                        <div className="flex flex-col items-center shrink-0">
+                          <QRCodeCard
+                            value={getTransitDirectionsUrl(fullDestination, primaryFacility.coordinates)}
+                            label="Live-Navigation"
+                            sublabel="Scannen für Google Maps & ÖPNV"
+                            size={80}
+                            className="p-1 border-none bg-transparent shadow-none shrink-0"
+                          />
+                          <div className="mt-1 text-center max-w-[180px]">
+                            <div className="text-[10px] font-bold text-slate-900 leading-tight truncate" title={primaryFacility.name}>
+                              {primaryFacility.name}
+                            </div>
+                            {displayAddress && (
+                              <div className="text-[10px] text-slate-600 leading-tight truncate" title={displayAddress}>
+                                {displayAddress}
+                              </div>
+                            )}
+                          </div>
+                        </div>
                       </div>
                     );
                   })()}

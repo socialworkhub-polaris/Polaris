@@ -18,6 +18,7 @@ import {
 import { Facility } from '@/types/facility';
 import { MOCK_FACILITIES } from '@/data/facilities';
 import { generateDeterministicTriage } from '@/lib/triage/engine';
+import { scanTextForPII } from '@/lib/compliance/piiScanner';
 
 interface TriageModalProps {
   isOpen: boolean;
@@ -123,6 +124,9 @@ export default function TriageModal({ isOpen, onClose, facilities = [] }: Triage
   const [exaLoading, setExaLoading] = useState(false);
   const [exaResults, setExaResults] = useState<ExaResult[]>([]);
   const [exaError, setExaError] = useState<string | null>(null);
+  const [exaSearched, setExaSearched] = useState(false);
+
+  const piiScan = React.useMemo(() => scanTextForPII(formData.notes), [formData.notes]);
 
   const handleSelectDemoCase = (type: 'pregnant_minor' | 'eu_homeless_winter' | 'domestic_violence') => {
     if (type === 'pregnant_minor') {
@@ -195,10 +199,17 @@ export default function TriageModal({ isOpen, onClose, facilities = [] }: Triage
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (piiScan.hasPII) {
+      setError(
+        `Datenschutz-Blockade (§ 35 SGB I / DSGVO): Bitte entferne personenbezogene Daten (${piiScan.detectedTypes.join(', ')}) aus der Fallschilderung, bevor du den Stufenplan erstellst.`
+      );
+      return;
+    }
     setIsLoading(true);
     setError(null);
     setExaResults([]);
     setExaError(null);
+    setExaSearched(false);
     setIsOfflineGenerated(false);
 
     const availableFacilities = facilities.length > 0 ? facilities : MOCK_FACILITIES;
@@ -280,9 +291,15 @@ export default function TriageModal({ isOpen, onClose, facilities = [] }: Triage
 
     setTranslating(true);
     try {
+      const { data: { session } } = await supabase.auth.getSession();
+      const token = session?.access_token;
+
       const res = await fetch('/api/translate', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        },
         body: JSON.stringify({
           triageResponse: originalResult,
           targetLanguage: targetLang,
@@ -306,6 +323,7 @@ export default function TriageModal({ isOpen, onClose, facilities = [] }: Triage
     try {
       setExaLoading(true);
       setExaError(null);
+      setExaSearched(false);
 
       const isMinor = formData.clientAge !== undefined && formData.clientAge < 18;
       const isStableHoused = formData.housingStatus === 'parental_home' || (formData.housingStatus as string) === 'regular_rent';
@@ -350,17 +368,18 @@ export default function TriageModal({ isOpen, onClose, facilities = [] }: Triage
         queryParts.push('Notunterkunft Hund');
       }
 
-      // 5. Freitext
-      if (formData.notes && formData.notes.trim().length > 0) {
-        queryParts.push(formData.notes.trim().slice(0, 60));
-      }
-
       const queryString = queryParts.join(' ').trim();
 
       // Ruft unsere eigene Next.js API-Route auf (nicht direkt Exa!)
+      const { data: { session } } = await supabase.auth.getSession();
+      const token = session?.access_token;
+
       const res = await fetch('/api/search', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        },
         body: JSON.stringify({ query: queryString }),
       });
 
@@ -368,6 +387,7 @@ export default function TriageModal({ isOpen, onClose, facilities = [] }: Triage
       if (!res.ok) throw new Error(data.error || 'Fehler bei der Exa-Recherche');
 
       setExaResults(data.results || []);
+      setExaSearched(true);
     } catch (err: any) {
       setExaError(err.message || 'Exa-Recherche konnte nicht durchgeführt werden.');
     } finally {
@@ -1049,8 +1069,21 @@ const handlePrint = () => {
                   placeholder="z. B. Sprachbarriere, Sperrzeit beim Jobcenter, Hausverbot in Notübernachtung..."
                   value={formData.notes}
                   onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
-                  className="w-full text-sm px-3 py-2 bg-slate-50 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white resize-none"
+                  className={`w-full text-sm px-3 py-2 bg-slate-50 border rounded-lg focus:outline-none focus:ring-2 focus:bg-white resize-none ${
+                    piiScan.hasPII
+                      ? 'border-red-400 focus:ring-red-500 bg-red-50/40'
+                      : 'border-slate-300 focus:ring-blue-500'
+                  }`}
                 />
+                {piiScan.hasPII && (
+                  <div className="mt-2 flex items-start gap-2 p-2.5 text-xs text-red-700 bg-red-50 border border-red-200 rounded-lg">
+                    <ShieldAlert className="w-4 h-4 shrink-0 mt-0.5 text-red-600" />
+                    <div>
+                      <span className="font-semibold">DSGVO-Schutz aktiv (§ 35 SGB I):</span>{' '}
+                      Erkannte sensible Daten: <strong>{piiScan.detectedTypes.join(', ')}</strong>. Bitte entferne diese Angaben, bevor die Anfrage an die KI gesendet wird.
+                    </div>
+                  </div>
+                )}
                 <div className="mt-1.5 flex flex-wrap items-center justify-between gap-1 text-[11px] text-slate-500">
                   <span className="flex items-center gap-1.5 text-slate-600">
                     <ShieldCheck className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
@@ -1090,7 +1123,7 @@ const handlePrint = () => {
               <div className="flex justify-end pt-1">
                 <button
                   type="submit"
-                  disabled={isLoading}
+                  disabled={isLoading || piiScan.hasPII}
                   className="flex items-center gap-2 px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold rounded-xl shadow-md transition-all cursor-pointer disabled:opacity-50"
                 >
                   {isLoading ? (
@@ -1309,7 +1342,7 @@ const handlePrint = () => {
               </div>
 
               {/* Exa-Ergebnisse Box */}
-              {(exaLoading || exaResults.length > 0 || exaError) && (
+              {(exaLoading || exaResults.length > 0 || exaError || exaSearched) && (
                 <div className="p-4 bg-slate-50 border border-slate-200 rounded-xl space-y-3">
                   <div className="flex items-center gap-2">
                     <Globe className="w-4 h-4 text-blue-600" />
@@ -1328,6 +1361,12 @@ const handlePrint = () => {
                   {exaError && (
                     <p className="text-xs text-red-600 bg-red-50 p-2 rounded-lg border border-red-200">
                       {exaError}
+                    </p>
+                  )}
+
+                  {!exaLoading && !exaError && exaSearched && exaResults.length === 0 && (
+                    <p className="text-xs text-slate-600 bg-white p-3 rounded-lg border border-slate-200">
+                      Keine zusätzlichen aktuellen Web-Ergebnisse für diese Kombination gefunden.
                     </p>
                   )}
 

@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import {
   X,
   Users,
@@ -11,6 +11,7 @@ import {
   Shield,
   Trash2,
   LogOut,
+  LogIn,
   Sparkles,
   Share2,
   CheckCircle2,
@@ -38,7 +39,7 @@ export const TeamModal: React.FC<TeamModalProps> = ({
   onClose,
   initialCode = '',
 }) => {
-  const { user } = useAuth();
+  const { user, signInWithGoogle, signInWithEmail, signUpWithEmail } = useAuth();
   const {
     organizations,
     currentOrganization,
@@ -75,6 +76,76 @@ export const TeamModal: React.FC<TeamModalProps> = ({
   const [sendingEmailInvite, setSendingEmailInvite] = useState(false);
   const [emailInviteSuccess, setEmailInviteSuccess] = useState<string | null>(null);
   const [emailInviteError, setEmailInviteError] = useState<string | null>(null);
+
+  // Auth state for logged-out invitees
+  const [authMode, setAuthMode] = useState<'register' | 'login'>('register');
+  const [authEmail, setAuthEmail] = useState('');
+  const [authPassword, setAuthPassword] = useState('');
+  const [authName, setAuthName] = useState('');
+  const [authSubmitting, setAuthSubmitting] = useState(false);
+  const [authError, setAuthError] = useState<string | null>(null);
+  const [authNotice, setAuthNotice] = useState<string | null>(null);
+  const autoJoinAttemptedRef = useRef<string | null>(null);
+
+  // Sync incoming initialCode or pending localStorage code
+  useEffect(() => {
+    let resolvedCode = initialCode?.trim().toUpperCase() || '';
+    if (!resolvedCode && typeof window !== 'undefined') {
+      try {
+        resolvedCode = localStorage.getItem('polaris_pending_join_code')?.trim().toUpperCase() || '';
+      } catch {
+        // ignore
+      }
+    }
+    if (resolvedCode) {
+      setJoinCodeInput(resolvedCode);
+      setTab('join');
+    }
+  }, [initialCode, isOpen]);
+
+  // Auto-join team once user is authenticated and a pending join code exists
+  useEffect(() => {
+    if (!isOpen || !user || typeof window === 'undefined') return;
+    let pendingCode = '';
+    try {
+      pendingCode = localStorage.getItem('polaris_pending_join_code')?.trim().toUpperCase() || '';
+    } catch {
+      // ignore
+    }
+    const codeToJoin = pendingCode || initialCode?.trim().toUpperCase() || '';
+    if (!codeToJoin || autoJoinAttemptedRef.current === codeToJoin) return;
+
+    autoJoinAttemptedRef.current = codeToJoin;
+    setTab('join');
+    setSubmitting(true);
+    setErrorMsg(null);
+
+    joinTeamByCode(codeToJoin)
+      .then((joined) => {
+        try {
+          localStorage.removeItem('polaris_pending_join_code');
+        } catch {
+          // ignore
+        }
+        setSuccessMsg(`Erfolgreich dem Team "${joined.name}" beigetreten!`);
+        setJoinCodeInput('');
+        setTimeout(() => {
+          setSuccessMsg(null);
+          setTab('overview');
+        }, 1500);
+      })
+      .catch((err: any) => {
+        try {
+          localStorage.removeItem('polaris_pending_join_code');
+        } catch {
+          // ignore
+        }
+        setErrorMsg(err?.message || 'Team-Beitritt fehlgeschlagen. Bitte Code prüfen.');
+      })
+      .finally(() => {
+        setSubmitting(false);
+      });
+  }, [isOpen, user, initialCode, joinTeamByCode]);
 
   if (!isOpen) return null;
 
@@ -194,6 +265,205 @@ export const TeamModal: React.FC<TeamModalProps> = ({
       alert('Fehler beim Verlassen des Teams: ' + err.message);
     }
   };
+
+  const pendingDisplayCode =
+    joinCodeInput.trim().toUpperCase() ||
+    initialCode.trim().toUpperCase() ||
+    (typeof window !== 'undefined' ? (localStorage.getItem('polaris_pending_join_code') || '').trim().toUpperCase() : '');
+
+  if (!user) {
+    const handleInviteAuthSubmit = async (e: React.FormEvent) => {
+      e.preventDefault();
+      setAuthError(null);
+      setAuthNotice(null);
+      setAuthSubmitting(true);
+      try {
+        if (pendingDisplayCode && typeof window !== 'undefined') {
+          try {
+            localStorage.setItem('polaris_pending_join_code', pendingDisplayCode);
+          } catch {
+            // ignore
+          }
+        }
+        if (authMode === 'login') {
+          await signInWithEmail(authEmail.trim(), authPassword);
+        } else {
+          const { session } = await signUpWithEmail(authEmail.trim(), authPassword, {
+            full_name: authName.trim() || 'Fachkraft',
+          });
+          if (!session) {
+            setAuthNotice(
+              'Registrierung erfolgreich! Bitte bestätige kurz deine E-Mail-Adresse über den Link in deinem Postfach — danach wirst du automatisch dem Team hinzugefügt.'
+            );
+          }
+        }
+      } catch (err: any) {
+        setAuthError(err?.message || 'Anmeldung fehlgeschlagen.');
+      } finally {
+        setAuthSubmitting(false);
+      }
+    };
+
+    return (
+      <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/80 backdrop-blur-sm animate-in fade-in duration-200">
+        <div className="relative w-full max-w-lg bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden flex flex-col max-h-[90vh]">
+          <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100 bg-slate-900 text-white">
+            <div className="flex items-center space-x-3">
+              <div className="p-2 bg-blue-600 rounded-xl">
+                <Users className="w-5 h-5 text-white" />
+              </div>
+              <div>
+                <h3 className="font-bold text-base leading-tight">
+                  {pendingDisplayCode ? 'Team-Einladung annehmen' : 'Polaris Team-Workspace'}
+                </h3>
+                <p className="text-xs text-slate-400">
+                  Anmelden oder kostenloses Fachkraft-Konto erstellen
+                </p>
+              </div>
+            </div>
+            <button
+              onClick={onClose}
+              className="p-1.5 text-slate-400 hover:text-white rounded-lg hover:bg-slate-800 transition-colors cursor-pointer"
+            >
+              <X className="w-5 h-5" />
+            </button>
+          </div>
+
+          <div className="p-6 overflow-y-auto space-y-5">
+            {pendingDisplayCode && (
+              <div className="p-4 bg-blue-50 border border-blue-200 rounded-xl flex items-start gap-3">
+                <UserPlus className="w-5 h-5 text-blue-600 shrink-0 mt-0.5" />
+                <div className="text-sm text-blue-950">
+                  <p className="font-bold">
+                    Du wurdest in ein Polaris-Team eingeladen – Code:{' '}
+                    <span className="font-mono bg-white px-2 py-0.5 rounded border border-blue-300 text-blue-700">
+                      {pendingDisplayCode}
+                    </span>
+                  </p>
+                  <p className="text-xs text-blue-800 mt-1">
+                    Melde dich kurz an oder registriere dich kostenfrei – der Beitritt zum Team erfolgt direkt im Anschluss automatisch.
+                  </p>
+                </div>
+              </div>
+            )}
+
+            <button
+              type="button"
+              onClick={async () => {
+                setAuthError(null);
+                if (pendingDisplayCode && typeof window !== 'undefined') {
+                  try {
+                    localStorage.setItem('polaris_pending_join_code', pendingDisplayCode);
+                  } catch {
+                    // ignore
+                  }
+                }
+                try {
+                  await signInWithGoogle();
+                } catch (err: any) {
+                  setAuthError(err?.message || 'Google-Anmeldung fehlgeschlagen.');
+                }
+              }}
+              className="w-full flex items-center justify-center gap-2.5 px-4 py-2.5 bg-white hover:bg-slate-50 text-slate-800 border border-slate-300 rounded-xl text-sm font-semibold shadow-2xs transition cursor-pointer"
+            >
+              <LogIn className="w-4 h-4 text-blue-600" />
+              <span>Mit Google anmelden</span>
+            </button>
+
+            <div className="relative flex py-1 items-center">
+              <div className="grow border-t border-slate-200" />
+              <span className="shrink mx-3 text-xs text-slate-400 font-medium">oder mit E-Mail</span>
+              <div className="grow border-t border-slate-200" />
+            </div>
+
+            <div className="flex rounded-xl bg-slate-100 p-1 text-xs font-semibold">
+              <button
+                type="button"
+                onClick={() => { setAuthMode('register'); setAuthError(null); setAuthNotice(null); }}
+                className={`flex-1 py-1.5 rounded-lg transition cursor-pointer ${
+                  authMode === 'register' ? 'bg-white text-slate-900 shadow-2xs' : 'text-slate-600'
+                }`}
+              >
+                Neu registrieren
+              </button>
+              <button
+                type="button"
+                onClick={() => { setAuthMode('login'); setAuthError(null); setAuthNotice(null); }}
+                className={`flex-1 py-1.5 rounded-lg transition cursor-pointer ${
+                  authMode === 'login' ? 'bg-white text-slate-900 shadow-2xs' : 'text-slate-600'
+                }`}
+              >
+                Bereits registriert (Login)
+              </button>
+            </div>
+
+            {authError && (
+              <div className="p-3 bg-red-50 border border-red-200 rounded-xl text-xs text-red-700 flex items-center gap-2">
+                <AlertCircle className="w-4 h-4 shrink-0" />
+                <span>{authError}</span>
+              </div>
+            )}
+
+            {authNotice && (
+              <div className="p-3 bg-emerald-50 border border-emerald-200 rounded-xl text-xs text-emerald-800 flex items-center gap-2">
+                <CheckCircle2 className="w-4 h-4 shrink-0" />
+                <span>{authNotice}</span>
+              </div>
+            )}
+
+            <form onSubmit={handleInviteAuthSubmit} className="space-y-3">
+              {authMode === 'register' && (
+                <div>
+                  <label className="block text-xs font-semibold text-slate-700 mb-1">Name</label>
+                  <input
+                    type="text"
+                    required
+                    placeholder="Vor- und Nachname"
+                    value={authName}
+                    onChange={(e) => setAuthName(e.target.value)}
+                    className="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  />
+                </div>
+              )}
+              <div>
+                <label className="block text-xs font-semibold text-slate-700 mb-1">E-Mail-Adresse</label>
+                <input
+                  type="email"
+                  required
+                  placeholder="name@traeger.de"
+                  value={authEmail}
+                  onChange={(e) => setAuthEmail(e.target.value)}
+                  className="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-semibold text-slate-700 mb-1">Passwort</label>
+                <input
+                  type="password"
+                  required
+                  minLength={6}
+                  placeholder="Mindestens 6 Zeichen"
+                  value={authPassword}
+                  onChange={(e) => setAuthPassword(e.target.value)}
+                  className="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500"
+                />
+              </div>
+              <button
+                type="submit"
+                disabled={authSubmitting}
+                className="w-full py-2.5 bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold rounded-xl shadow-sm transition cursor-pointer disabled:opacity-50 flex items-center justify-center gap-2"
+              >
+                {authSubmitting && <Loader2 className="w-4 h-4 animate-spin" />}
+                <span>
+                  {authMode === 'register' ? 'Registrieren & Team beitreten' : 'Anmelden & Team beitreten'}
+                </span>
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/80 backdrop-blur-sm animate-in fade-in duration-200">
