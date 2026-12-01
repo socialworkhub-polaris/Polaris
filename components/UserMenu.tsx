@@ -7,6 +7,8 @@ import { LogIn, LogOut, User as UserIcon, X, Building2, Briefcase, MapPin, Check
 import { BERLIN_DISTRICTS } from '@/data/districts';
 import { TeamModal } from './TeamModal';
 import { useLanguage } from '@/lib/LanguageContext';
+import { LegalConsentCheckbox } from './LegalConsentCheckbox';
+import { LegalFooter } from './LegalFooter';
 
 const WORK_AREAS = [
   'Keine Angabe / Prefer not to share',
@@ -89,6 +91,7 @@ export default function UserMenu({
   const [workArea, setWorkArea] = useState('Keine Angabe / Prefer not to share');
   const [district, setDistrict] = useState('Keine Angabe / Prefer not to share');
   const [newsletterOptIn, setNewsletterOptIn] = useState(true);
+  const [acceptedLegal, setAcceptedLegal] = useState(false);
 
   const [error, setError] = useState<string | null>(null);
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
@@ -119,6 +122,10 @@ export default function UserMenu({
     setSuccessMsg(null);
     setResendSuccess(false);
     setUnconfirmedEmail(null);
+    if (isRegister && !acceptedLegal) {
+      setError('Bitte akzeptiere die Pilot-Nutzungsbedingungen und die Datenschutzerklärung.');
+      return;
+    }
     setSubmitting(true);
     try {
       if (isRegister) {
@@ -535,29 +542,38 @@ export default function UserMenu({
                 </div>
 
                 {isRegister && (
-                  <div className="pt-1">
-                    <label className="flex items-start gap-2.5 cursor-pointer text-slate-700 select-none">
-                      <input
-                        type="checkbox"
-                        checked={newsletterOptIn}
-                        onChange={(e) => setNewsletterOptIn(e.target.checked)}
-                        className="mt-0.5 h-4 w-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500 cursor-pointer"
-                      />
-                      <div className="text-[11px] leading-tight">
-                        <span className="font-semibold text-slate-800">
-                          Newsletter für Soziale Arbeit abonnieren
-                        </span>
-                        <p className="text-[10px] text-slate-500 mt-0.5 leading-normal">
-                          Monatliche Updates zu Kältehilfe, neuen Hilfsangeboten & SGB-Rechtsänderungen in Berlin. Jederzeit mit 1 Klick abbestellbar.
-                        </p>
-                      </div>
-                    </label>
-                  </div>
+                  <>
+                    <div className="pt-1">
+                      <label className="flex items-start gap-2.5 cursor-pointer text-slate-700 select-none">
+                        <input
+                          type="checkbox"
+                          checked={newsletterOptIn}
+                          onChange={(e) => setNewsletterOptIn(e.target.checked)}
+                          className="mt-0.5 h-4 w-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500 cursor-pointer"
+                        />
+                        <div className="text-[11px] leading-tight">
+                          <span className="font-semibold text-slate-800">
+                            Newsletter für Soziale Arbeit abonnieren
+                          </span>
+                          <p className="text-[10px] text-slate-500 mt-0.5 leading-normal">
+                            Monatliche Updates zu Kältehilfe, neuen Hilfsangeboten & SGB-Rechtsänderungen in Berlin. Jederzeit mit 1 Klick abbestellbar.
+                          </p>
+                        </div>
+                      </label>
+                    </div>
+
+                    <LegalConsentCheckbox
+                      id="usermenu-legal-consent"
+                      checked={acceptedLegal}
+                      onChange={setAcceptedLegal}
+                      className="pt-1"
+                    />
+                  </>
                 )}
 
                 <button
                   type="submit"
-                  disabled={submitting}
+                  disabled={submitting || (isRegister && !acceptedLegal)}
                   className="w-full mt-2 rounded-lg bg-slate-900 py-2 text-xs font-semibold text-white hover:bg-slate-800 disabled:opacity-50 transition shadow-sm cursor-pointer"
                 >
                   {submitting
@@ -628,6 +644,8 @@ export default function UserMenu({
                   <span>Beta-Feedback geben</span>
                 </button>
               </div>
+
+              <LegalFooter openInNewTab className="mt-4" />
             </div>
           </div>
         )}

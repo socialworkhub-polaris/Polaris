@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect, useRef } from 'react';
+import Link from 'next/link';
 import { Phone, ChevronDown, ChevronUp, ShieldAlert, HeartHandshake, Snowflake, MessageSquare, ShieldCheck } from 'lucide-react';
 import { useLanguage } from '@/lib/LanguageContext';
 
@@ -120,32 +121,37 @@ export default function EmergencyBar() {
 
           <span className="text-slate-700 hidden sm:inline">•</span>
 
-          <button
-            type="button"
-            onClick={(e) => {
-              e.stopPropagation();
-              window.dispatchEvent(new CustomEvent('polaris:open-legal', { detail: { tab: 'dsgvo' } }));
-            }}
+          <Link
+            href="/datenschutz"
+            onClick={(e) => e.stopPropagation()}
             className="hover:text-slate-200 transition-colors flex items-center gap-1 cursor-pointer"
             title="Datenschutzerklärung"
           >
             <ShieldCheck className="w-3.5 h-3.5 text-blue-400 hidden sm:inline" />
             <span>Datenschutz</span>
-          </button>
+          </Link>
 
           <span className="text-slate-700 hidden sm:inline">•</span>
 
-          <button
-            type="button"
-            onClick={(e) => {
-              e.stopPropagation();
-              window.dispatchEvent(new CustomEvent('polaris:open-legal', { detail: { tab: 'impressum' } }));
-            }}
+          <Link
+            href="/impressum"
+            onClick={(e) => e.stopPropagation()}
             className="hover:text-slate-200 transition-colors cursor-pointer"
             title="Impressum & Kontakt"
           >
             <span>Impressum</span>
-          </button>
+          </Link>
+
+          <span className="text-slate-700 hidden sm:inline">•</span>
+
+          <Link
+            href="/nutzungsbedingungen"
+            onClick={(e) => e.stopPropagation()}
+            className="hover:text-slate-200 transition-colors cursor-pointer hidden sm:inline"
+            title="Pilot-Nutzungsbedingungen"
+          >
+            <span>Nutzungsbedingungen</span>
+          </Link>
         </div>
       </div>
 

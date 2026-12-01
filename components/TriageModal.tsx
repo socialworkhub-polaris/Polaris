@@ -11,6 +11,8 @@ import { useAuth } from '@/lib/AuthContext';
 import { supabase } from '@/lib/supabase';
 import LicenseModal from '@/components/LicenseModal';
 import { TriageExportModal } from '@/components/TriageExportModal';
+import { LegalConsentCheckbox } from '@/components/LegalConsentCheckbox';
+import { LegalFooter } from '@/components/LegalFooter';
 import { 
   HousingStatus, UrgencyLevel, LegalResidenceStatus, 
   BenefitStatus, TriageInput, TriageResponse 
@@ -59,6 +61,7 @@ export default function TriageModal({ isOpen, onClose, facilities = [] }: Triage
   const [authName, setAuthName] = useState('');
   const [authNewsletter, setAuthNewsletter] = useState(true);
   const [isAuthRegister, setIsAuthRegister] = useState(true);
+  const [authAcceptedLegal, setAuthAcceptedLegal] = useState(false);
   const [authSubmitting, setAuthSubmitting] = useState(false);
   const [authError, setAuthError] = useState<string | null>(null);
 
@@ -721,6 +724,10 @@ const handlePrint = () => {
                     onSubmit={async (e) => {
                       e.preventDefault();
                       setAuthError(null);
+                      if (isAuthRegister && !authAcceptedLegal) {
+                        setAuthError('Bitte akzeptiere die Pilot-Nutzungsbedingungen und die Datenschutzerklärung.');
+                        return;
+                      }
                       setAuthSubmitting(true);
                       try {
                         if (isAuthRegister) {
@@ -800,24 +807,33 @@ const handlePrint = () => {
                     </div>
 
                     {isAuthRegister && (
-                      <div className="pt-0.5">
-                        <label className="flex items-start gap-2 cursor-pointer select-none">
-                          <input
-                            type="checkbox"
-                            checked={authNewsletter}
-                            onChange={(e) => setAuthNewsletter(e.target.checked)}
-                            className="mt-0.5 h-3.5 w-3.5 rounded border-slate-300 text-blue-600 focus:ring-blue-500 cursor-pointer"
-                          />
-                          <span className="text-[10px] text-slate-600 leading-tight">
-                            Kostenlosen Praxis-Newsletter erhalten (Kältehilfe & SGB-Updates). Jederzeit kündbar.
-                          </span>
-                        </label>
-                      </div>
+                      <>
+                        <div className="pt-0.5">
+                          <label className="flex items-start gap-2 cursor-pointer select-none">
+                            <input
+                              type="checkbox"
+                              checked={authNewsletter}
+                              onChange={(e) => setAuthNewsletter(e.target.checked)}
+                              className="mt-0.5 h-3.5 w-3.5 rounded border-slate-300 text-blue-600 focus:ring-blue-500 cursor-pointer"
+                            />
+                            <span className="text-[10px] text-slate-600 leading-tight">
+                              Kostenlosen Praxis-Newsletter erhalten (Kältehilfe & SGB-Updates). Jederzeit kündbar.
+                            </span>
+                          </label>
+                        </div>
+
+                        <LegalConsentCheckbox
+                          id="triage-auth-legal-consent"
+                          checked={authAcceptedLegal}
+                          onChange={setAuthAcceptedLegal}
+                          className="pt-0.5"
+                        />
+                      </>
                     )}
 
                     <button
                       type="submit"
-                      disabled={authSubmitting}
+                      disabled={authSubmitting || (isAuthRegister && !authAcceptedLegal)}
                       className="w-full py-2 bg-blue-600 hover:bg-blue-500 text-white rounded-xl text-xs font-bold shadow-sm transition disabled:opacity-50 cursor-pointer"
                     >
                       {authSubmitting ? 'Verarbeite...' : isAuthRegister ? 'Konto erstellen & Triage starten' : 'Anmelden & Triage starten'}
@@ -848,6 +864,8 @@ const handlePrint = () => {
                       100% kostenfrei, unbegrenzt & offline-sicher (0-Token Engine).
                     </span>
                   </div>
+
+                  <LegalFooter openInNewTab className="mt-2" />
                 </div>
               </div>
             </div>

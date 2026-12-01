@@ -26,6 +26,8 @@ import {
 } from 'lucide-react';
 import { useTeam } from '@/lib/TeamContext';
 import { useAuth } from '@/lib/AuthContext';
+import { LegalConsentCheckbox } from './LegalConsentCheckbox';
+import { LegalFooter } from './LegalFooter';
 import { useLanguage } from '@/lib/LanguageContext';
 
 interface TeamModalProps {
@@ -87,6 +89,8 @@ export const TeamModal: React.FC<TeamModalProps> = ({
   const [authSubmitting, setAuthSubmitting] = useState(false);
   const [authError, setAuthError] = useState<string | null>(null);
   const [authNotice, setAuthNotice] = useState<string | null>(null);
+  const [acceptedLegal, setAcceptedLegal] = useState(false);
+  const [joinAcceptedLegal, setJoinAcceptedLegal] = useState(false);
   const autoJoinAttemptedRef = useRef<string | null>(null);
 
   // Sync incoming initialCode or pending localStorage code
@@ -280,6 +284,10 @@ export const TeamModal: React.FC<TeamModalProps> = ({
       e.preventDefault();
       setAuthError(null);
       setAuthNotice(null);
+      if (authMode === 'register' && !acceptedLegal) {
+        setAuthError('Bitte akzeptiere die Pilot-Nutzungsbedingungen und die Datenschutzerklärung.');
+        return;
+      }
       setAuthSubmitting(true);
       try {
         if (pendingDisplayCode && typeof window !== 'undefined') {
@@ -462,9 +470,17 @@ export const TeamModal: React.FC<TeamModalProps> = ({
                   className="w-full px-3 py-2 text-sm bg-white text-slate-900 placeholder:text-slate-400 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500"
                 />
               </div>
+              {authMode === 'register' && (
+                <LegalConsentCheckbox
+                  id="team-auth-legal-consent"
+                  checked={acceptedLegal}
+                  onChange={setAcceptedLegal}
+                  className="pt-1"
+                />
+              )}
               <button
                 type="submit"
-                disabled={authSubmitting}
+                disabled={authSubmitting || (authMode === 'register' && !acceptedLegal)}
                 className="w-full py-2.5 bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold rounded-xl shadow-sm transition cursor-pointer disabled:opacity-50 flex items-center justify-center gap-2"
               >
                 {authSubmitting && <Loader2 className="w-4 h-4 animate-spin" />}
@@ -473,6 +489,8 @@ export const TeamModal: React.FC<TeamModalProps> = ({
                 </span>
               </button>
             </form>
+
+            <LegalFooter openInNewTab className="mt-2" />
           </div>
         </div>
       </div>
@@ -1105,9 +1123,15 @@ export const TeamModal: React.FC<TeamModalProps> = ({
                 />
               </div>
 
+              <LegalConsentCheckbox
+                id="team-join-legal-consent"
+                checked={joinAcceptedLegal}
+                onChange={setJoinAcceptedLegal}
+              />
+
               <button
                 type="submit"
-                disabled={submitting || !joinCodeInput.trim()}
+                disabled={submitting || !joinCodeInput.trim() || !joinAcceptedLegal}
                 className="w-full py-2.5 bg-blue-600 hover:bg-blue-500 text-white font-bold rounded-xl text-xs shadow-sm transition-colors disabled:opacity-50 flex items-center justify-center gap-2 cursor-pointer"
               >
                 <UserPlus className="w-4 h-4" />

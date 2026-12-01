@@ -18,6 +18,7 @@ import { TeamModal } from '@/components/TeamModal';
 import { TeamHubModal } from '@/components/TeamHubModal';
 import BillingSuccessModal from '@/components/BillingSuccessModal';
 import { JurisdictionFinderModal } from '@/components/JurisdictionFinderModal';
+import { LegalFooter } from '@/components/LegalFooter';
 
 const INITIAL_FILTERS: FilterState = {
   searchQuery: '',
@@ -338,6 +339,7 @@ export default function Home() {
               userLocation={userLocation}
               isKaeltehilfeActive={!!filterState.kaeltehilfeOnly}
             />
+            <LegalFooter className="mt-6 px-4 sm:px-6" />
           </div>
         </div>
 
