@@ -43,7 +43,7 @@ export const TeamModal: React.FC<TeamModalProps> = ({
   initialCode = '',
   initialTab,
 }) => {
-  const { user, signInWithGoogle, signInWithEmail, signUpWithEmail } = useAuth();
+  const { user, signInWithEmail, signUpWithEmail } = useAuth();
   const {
     organizations,
     currentOrganization,
@@ -361,26 +361,22 @@ export const TeamModal: React.FC<TeamModalProps> = ({
 
             <button
               type="button"
-              onClick={async () => {
-                setAuthError(null);
-                if (pendingDisplayCode && typeof window !== 'undefined') {
-                  try {
-                    localStorage.setItem('polaris_pending_join_code', pendingDisplayCode);
-                  } catch {
-                    // ignore
-                  }
-                }
-                try {
-                  await signInWithGoogle();
-                } catch (err: any) {
-                  setAuthError(err?.message || 'Google-Anmeldung fehlgeschlagen.');
-                }
-              }}
-              className="w-full flex items-center justify-center gap-2.5 px-4 py-2.5 bg-white hover:bg-slate-50 text-slate-800 border border-slate-300 rounded-xl text-sm font-semibold shadow-2xs transition cursor-pointer"
+              disabled
+              aria-disabled="true"
+              className="w-full flex items-center justify-between gap-2.5 px-4 py-2.5 bg-slate-50 text-slate-600 border border-slate-300 rounded-xl text-sm font-semibold opacity-60 cursor-not-allowed"
             >
-              <LogIn className="w-4 h-4 text-blue-600" />
-              <span>Mit Google anmelden</span>
+              <span className="flex items-center gap-2">
+                <LogIn className="w-4 h-4 text-slate-500" />
+                <span>Mit Google anmelden</span>
+              </span>
+              <span className="px-2 py-0.5 rounded-full bg-slate-200 text-slate-700 text-[10px] font-semibold">
+                Bald verfügbar
+              </span>
             </button>
+
+            <p className="text-[11px] text-slate-600 text-center">
+              Anmeldung und Registrierung erfolgen aktuell per E-Mail und Passwort.
+            </p>
 
             <div className="relative flex py-1 items-center">
               <div className="grow border-t border-slate-200" />
