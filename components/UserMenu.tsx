@@ -1,9 +1,9 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { useAuth } from '../lib/AuthContext';
 import { useTeam } from '../lib/TeamContext';
-import { LogIn, LogOut, User as UserIcon, X, Building2, Briefcase, MapPin, Check, Edit2, Users, Mail, CheckCircle2, RotateCw, ArrowRight } from 'lucide-react';
+import { LogIn, LogOut, User as UserIcon, X, Building2, Briefcase, MapPin, Check, Edit2, Users, Mail, CheckCircle2, RotateCw, ArrowRight, ChevronDown, KeyRound, MessageSquare } from 'lucide-react';
 import { BERLIN_DISTRICTS } from '@/data/districts';
 import { TeamModal } from './TeamModal';
 import { useLanguage } from '@/lib/LanguageContext';
@@ -19,7 +19,17 @@ const WORK_AREAS = [
   'Sonstiges / Other',
 ];
 
-export default function UserMenu() {
+interface UserMenuProps {
+  onOpenLicense?: () => void;
+  onOpenNewsletter?: () => void;
+  onOpenFeedback?: () => void;
+}
+
+export default function UserMenu({
+  onOpenLicense,
+  onOpenNewsletter,
+  onOpenFeedback,
+}: UserMenuProps = {}) {
   const { user, loading, signInWithGoogle, signInWithEmail, signUpWithEmail, resendVerificationEmail, updateProfile, logout } = useAuth();
   const { currentOrganization } = useTeam();
   const { t } = useLanguage();
@@ -27,6 +37,49 @@ export default function UserMenu() {
   const [isRegister, setIsRegister] = useState(false);
   const [isProfileModalOpen, setIsProfileModalOpen] = useState(false);
   const [isTeamModalOpen, setIsTeamModalOpen] = useState(false);
+  const [isAccountMenuOpen, setIsAccountMenuOpen] = useState(false);
+  const accountMenuRef = useRef<HTMLDivElement>(null);
+
+  const triggerLicense = () => {
+    setIsOpen(false);
+    setIsAccountMenuOpen(false);
+    if (onOpenLicense) onOpenLicense();
+    else window.dispatchEvent(new CustomEvent('polaris:open-license'));
+  };
+
+  const triggerNewsletter = () => {
+    setIsOpen(false);
+    setIsAccountMenuOpen(false);
+    if (onOpenNewsletter) onOpenNewsletter();
+    else window.dispatchEvent(new CustomEvent('polaris:open-newsletter'));
+  };
+
+  const triggerFeedback = () => {
+    setIsOpen(false);
+    setIsAccountMenuOpen(false);
+    if (onOpenFeedback) onOpenFeedback();
+    else window.dispatchEvent(new CustomEvent('polaris:open-feedback'));
+  };
+
+  useEffect(() => {
+    if (!isAccountMenuOpen) return;
+    const handleClickOutside = (e: MouseEvent) => {
+      if (accountMenuRef.current && !accountMenuRef.current.contains(e.target as Node)) {
+        setIsAccountMenuOpen(false);
+      }
+    };
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setIsAccountMenuOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [isAccountMenuOpen]);
 
   // Form states
   const [email, setEmail] = useState('');
@@ -225,6 +278,7 @@ export default function UserMenu() {
     return (
       <>
         <button
+          type="button"
           onClick={() => {
             setIsOpen(true);
             setError(null);
@@ -232,10 +286,12 @@ export default function UserMenu() {
             setUnconfirmedEmail(null);
             setResendSuccess(false);
           }}
-          className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-white text-slate-900 hover:bg-slate-100 text-xs font-semibold transition-all shadow-sm hover:shadow cursor-pointer shrink-0"
+          aria-label={t.signIn}
+          title={t.signIn}
+          className="flex items-center gap-1.5 px-2.5 sm:px-3.5 py-1.5 rounded-lg bg-white text-slate-900 hover:bg-slate-100 text-xs font-semibold transition-all shadow-sm hover:shadow cursor-pointer shrink-0"
         >
-          <LogIn className="w-3.5 h-3.5 text-blue-600" />
-          <span>{t.signIn}</span>
+          <LogIn className="w-3.5 h-3.5 text-blue-600 shrink-0" />
+          <span className="hidden sm:inline">{t.signIn}</span>
         </button>
 
         {isOpen && (
@@ -376,28 +432,34 @@ export default function UserMenu() {
                 {isRegister && (
                   <>
                     <div>
-                      <label className="block text-[11px] font-semibold text-slate-700 mb-0.5">
+                      <label htmlFor="usermenu-auth-name" className="block text-[11px] font-semibold text-slate-700 mb-0.5">
                         Name / Pseudonym <span className="text-slate-400 font-normal">(optional)</span>
                       </label>
                       <input
+                        id="usermenu-auth-name"
+                        name="name"
                         type="text"
+                        autoComplete="name"
                         value={fullName}
                         onChange={(e) => setFullName(e.target.value)}
                         placeholder="z.B. Alex M."
-                        className="w-full rounded-md border border-slate-300 px-2.5 py-1.5 text-xs text-slate-900 focus:outline-none focus:ring-1 focus:ring-slate-900"
+                        className="w-full rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-1 focus:ring-slate-900"
                       />
                     </div>
 
                     <div>
-                      <label className="block text-[11px] font-semibold text-slate-700 mb-0.5">
+                      <label htmlFor="usermenu-auth-facility" className="block text-[11px] font-semibold text-slate-700 mb-0.5">
                         Einrichtung / Träger <span className="text-slate-400 font-normal">(optional)</span>
                       </label>
                       <input
+                        id="usermenu-auth-facility"
+                        name="organization"
                         type="text"
+                        autoComplete="organization"
                         value={facility}
                         onChange={(e) => setFacility(e.target.value)}
                         placeholder="z.B. Caritas, Diakonie, Jugendamt..."
-                        className="w-full rounded-md border border-slate-300 px-2.5 py-1.5 text-xs text-slate-900 focus:outline-none focus:ring-1 focus:ring-slate-900"
+                        className="w-full rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-1 focus:ring-slate-900"
                       />
                     </div>
 
@@ -438,30 +500,37 @@ export default function UserMenu() {
                 )}
 
                 <div>
-                  <label className="block text-[11px] font-semibold text-slate-700 mb-0.5">
+                  <label htmlFor="usermenu-auth-email" className="block text-[11px] font-semibold text-slate-700 mb-0.5">
                     Dienstliche oder private E-Mail
                   </label>
                   <input
+                    id="usermenu-auth-email"
+                    name="email"
                     type="email"
                     required
+                    autoComplete="email"
+                    spellCheck={false}
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="name@traeger.de"
-                    className="w-full rounded-md border border-slate-300 px-2.5 py-1.5 text-xs text-slate-900 focus:outline-none focus:ring-1 focus:ring-slate-900"
+                    className="w-full rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-1 focus:ring-slate-900"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-[11px] font-semibold text-slate-700 mb-0.5">
+                  <label htmlFor="usermenu-auth-password" className="block text-[11px] font-semibold text-slate-700 mb-0.5">
                     Passwort
                   </label>
                   <input
+                    id="usermenu-auth-password"
+                    name="password"
                     type="password"
                     required
+                    autoComplete={isRegister ? 'new-password' : 'current-password'}
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="••••••••"
-                    className="w-full rounded-md border border-slate-300 px-2.5 py-1.5 text-xs text-slate-900 focus:outline-none focus:ring-1 focus:ring-slate-900"
+                    className="w-full rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-1 focus:ring-slate-900"
                   />
                 </div>
 
@@ -531,6 +600,34 @@ export default function UserMenu() {
               </div>
             </>
           )}
+
+              {/* Beta-Ressourcen & Lizenz-Menü */}
+              <div className="mt-5 pt-4 border-t border-slate-200 grid grid-cols-1 gap-1.5">
+                <button
+                  type="button"
+                  onClick={triggerLicense}
+                  className="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium text-slate-700 hover:text-slate-900 hover:bg-slate-100 transition-colors text-left cursor-pointer"
+                >
+                  <KeyRound className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                  <span>Pilot-Code / Team-Lizenz</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={triggerNewsletter}
+                  className="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium text-slate-700 hover:text-slate-900 hover:bg-slate-100 transition-colors text-left cursor-pointer"
+                >
+                  <Mail className="w-3.5 h-3.5 text-blue-600 shrink-0" />
+                  <span>Praxis-Newsletter</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={triggerFeedback}
+                  className="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium text-slate-700 hover:text-slate-900 hover:bg-slate-100 transition-colors text-left cursor-pointer"
+                >
+                  <MessageSquare className="w-3.5 h-3.5 text-amber-600 shrink-0" />
+                  <span>Beta-Feedback geben</span>
+                </button>
+              </div>
             </div>
           </div>
         )}
@@ -545,37 +642,111 @@ export default function UserMenu() {
 
   return (
     <>
-      <div className="flex items-center gap-1.5">
+      <div ref={accountMenuRef} className="relative shrink-0">
         <button
-          onClick={openProfileEdit}
-          title="Fachkraft-Profil bearbeiten"
-          className="flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-slate-800/80 hover:bg-slate-700 border border-slate-700 text-slate-200 transition text-xs cursor-pointer group"
+          type="button"
+          onClick={() => setIsAccountMenuOpen((prev) => !prev)}
+          aria-haspopup="menu"
+          aria-expanded={isAccountMenuOpen}
+          title="Konto, Profil & Beta-Optionen"
+          className="flex items-center gap-1.5 px-2 sm:px-2.5 py-1 rounded-lg bg-slate-800/80 hover:bg-slate-700 border border-slate-700 text-slate-200 transition text-xs cursor-pointer group"
         >
           {avatarUrl ? (
             /* eslint-disable-next-line @next/next/no-img-element */
             <img
               src={avatarUrl}
               alt={displayName || 'Profil'}
-              className="h-5 w-5 rounded-full object-cover border border-slate-500"
+              className="h-5 w-5 rounded-full object-cover border border-slate-500 shrink-0"
             />
           ) : (
-            <div className="h-5 w-5 rounded-full bg-blue-600 text-white flex items-center justify-center text-[10px] font-bold">
+            <div className="h-5 w-5 rounded-full bg-blue-600 text-white flex items-center justify-center text-[10px] font-bold shrink-0">
               {user.email ? user.email.charAt(0).toUpperCase() : <UserIcon className="w-3 h-3" />}
             </div>
           )}
-          <span className="font-medium max-w-[110px] truncate text-slate-100">
+          <span className="hidden md:inline font-medium max-w-[110px] truncate text-slate-100">
             {displayName}
           </span>
-          <Edit2 className="w-3 h-3 text-slate-400 group-hover:text-blue-300 ml-0.5" />
+          <ChevronDown
+            className={`w-3.5 h-3.5 text-slate-400 group-hover:text-slate-200 transition-transform duration-150 ${
+              isAccountMenuOpen ? 'rotate-180' : ''
+            }`}
+          />
         </button>
 
-        <button
-          onClick={() => logout()}
-          title="Abmelden"
-          className="p-1.5 text-slate-400 hover:text-red-400 rounded-md hover:bg-slate-800 transition cursor-pointer"
-        >
-          <LogOut className="w-3.5 h-3.5" />
-        </button>
+        {isAccountMenuOpen && (
+          <div
+            role="menu"
+            aria-label="Konto-Menü"
+            className="absolute right-0 mt-2 w-64 bg-slate-900 border border-slate-700 rounded-xl shadow-2xl z-50 overflow-hidden py-1.5 text-slate-200"
+          >
+            <div className="px-3.5 py-2 border-b border-slate-800">
+              <p className="text-xs font-semibold text-white truncate">{displayName}</p>
+              {user.email && (
+                <p className="text-[11px] text-slate-400 truncate">{user.email}</p>
+              )}
+            </div>
+
+            <div className="p-1.5 space-y-0.5">
+              <button
+                type="button"
+                role="menuitem"
+                onClick={() => {
+                  setIsAccountMenuOpen(false);
+                  openProfileEdit();
+                }}
+                className="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-xs font-medium text-slate-200 hover:text-white hover:bg-slate-800 transition-colors text-left cursor-pointer"
+              >
+                <Edit2 className="w-3.5 h-3.5 text-blue-400 shrink-0" />
+                <span>Fachkraft-Profil bearbeiten</span>
+              </button>
+            </div>
+
+            <div className="border-t border-slate-800 p-1.5 space-y-0.5">
+              <button
+                type="button"
+                role="menuitem"
+                onClick={triggerLicense}
+                className="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-xs font-medium text-slate-200 hover:text-white hover:bg-slate-800 transition-colors text-left cursor-pointer"
+              >
+                <KeyRound className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+                <span>Pilot-Code / Team-Lizenz</span>
+              </button>
+              <button
+                type="button"
+                role="menuitem"
+                onClick={triggerNewsletter}
+                className="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-xs font-medium text-slate-200 hover:text-white hover:bg-slate-800 transition-colors text-left cursor-pointer"
+              >
+                <Mail className="w-3.5 h-3.5 text-blue-400 shrink-0" />
+                <span>Praxis-Newsletter</span>
+              </button>
+              <button
+                type="button"
+                role="menuitem"
+                onClick={triggerFeedback}
+                className="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-xs font-medium text-slate-200 hover:text-white hover:bg-slate-800 transition-colors text-left cursor-pointer"
+              >
+                <MessageSquare className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+                <span>Beta-Feedback geben</span>
+              </button>
+            </div>
+
+            <div className="border-t border-slate-800 p-1.5">
+              <button
+                type="button"
+                role="menuitem"
+                onClick={() => {
+                  setIsAccountMenuOpen(false);
+                  logout();
+                }}
+                className="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-xs font-medium text-rose-300 hover:text-rose-200 hover:bg-rose-950/50 transition-colors text-left cursor-pointer"
+              >
+                <LogOut className="w-3.5 h-3.5 text-rose-400 shrink-0" />
+                <span>Abmelden</span>
+              </button>
+            </div>
+          </div>
+        )}
       </div>
 
       {/* Edit Profile Modal */}

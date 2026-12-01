@@ -418,38 +418,48 @@ export const TeamModal: React.FC<TeamModalProps> = ({
             <form onSubmit={handleInviteAuthSubmit} className="space-y-3">
               {authMode === 'register' && (
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">Name</label>
+                  <label htmlFor="team-auth-name" className="block text-xs font-semibold text-slate-700 mb-1">Name</label>
                   <input
+                    id="team-auth-name"
+                    name="name"
                     type="text"
                     required
+                    autoComplete="name"
                     placeholder="Vor- und Nachname"
                     value={authName}
                     onChange={(e) => setAuthName(e.target.value)}
-                    className="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className="w-full px-3 py-2 text-sm bg-white text-slate-900 placeholder:text-slate-400 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500"
                   />
                 </div>
               )}
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">E-Mail-Adresse</label>
+                <label htmlFor="team-auth-email" className="block text-xs font-semibold text-slate-700 mb-1">E-Mail-Adresse</label>
                 <input
+                  id="team-auth-email"
+                  name="email"
                   type="email"
                   required
+                  autoComplete="email"
+                  spellCheck={false}
                   placeholder="name@traeger.de"
                   value={authEmail}
                   onChange={(e) => setAuthEmail(e.target.value)}
-                  className="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="w-full px-3 py-2 text-sm bg-white text-slate-900 placeholder:text-slate-400 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500"
                 />
               </div>
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">Passwort</label>
+                <label htmlFor="team-auth-password" className="block text-xs font-semibold text-slate-700 mb-1">Passwort</label>
                 <input
+                  id="team-auth-password"
+                  name="password"
                   type="password"
                   required
                   minLength={6}
+                  autoComplete={authMode === 'register' ? 'new-password' : 'current-password'}
                   placeholder="Mindestens 6 Zeichen"
                   value={authPassword}
                   onChange={(e) => setAuthPassword(e.target.value)}
-                  className="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="w-full px-3 py-2 text-sm bg-white text-slate-900 placeholder:text-slate-400 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500"
                 />
               </div>
               <button

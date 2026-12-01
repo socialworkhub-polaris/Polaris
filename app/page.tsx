@@ -266,12 +266,8 @@ export default function Home() {
     <div className="min-h-screen flex flex-col bg-slate-100">
       {/* Top Application Header */}
       <Header
-        counts={counts}
         onResetFilters={handleResetFilters}
         hasActiveFilters={hasActiveFilters}
-        dataSource={dataSource}
-        isLoading={isLoading}
-        onRefresh={loadFacilities}
         onOpenTriage={() => setIsTriageOpen(true)}
         onOpenTeamHub={() => setIsTeamHubOpen(true)}
         onOpenJurisdiction={() => setIsJurisdictionOpen(true)}

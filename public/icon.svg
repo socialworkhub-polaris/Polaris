@@ -1,16 +1,32 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
-  <rect width="512" height="512" rx="112" fill="#0f172a" />
-  <circle cx="256" cy="256" r="180" stroke="#334155" stroke-width="6" fill="none" stroke-dasharray="8 8" />
-  <circle cx="256" cy="256" r="130" stroke="#1e293b" stroke-width="12" fill="#0f172a" />
-  <!-- Compass Star (Polaris) -->
-  <path d="M256 70 L286 226 L442 256 L286 286 L256 442 L226 286 L70 256 L226 226 Z" fill="#3b82f6" />
-  <path d="M256 70 L286 226 L256 256 Z" fill="#60a5fa" />
-  <path d="M442 256 L286 286 L256 256 Z" fill="#2563eb" />
-  <path d="M256 442 L226 286 L256 256 Z" fill="#1d4ed8" />
-  <path d="M70 256 L226 226 L256 256 Z" fill="#93c5fd" />
-  <!-- Center Accent / North pointer in warm orange/amber -->
-  <polygon points="256,120 274,256 256,242" fill="#f97316" />
-  <polygon points="256,120 238,256 256,242" fill="#ea580c" />
-  <circle cx="256" cy="256" r="14" fill="#ffffff" />
-  <circle cx="256" cy="256" r="6" fill="#0f172a" />
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" width="40" height="40">
+  <rect width="40" height="40" rx="10" fill="#0f172a" />
+
+  <!-- Diagonal minor rays (NE, SE, SW, NW) -->
+  <!-- NE -->
+  <polygon points="20,22 21.35,18.77 26,16" fill="#ffffff" />
+  <polygon points="20,22 26,16 23.23,20.65" fill="#ffffff" fill-opacity="0.72" />
+  <!-- SE -->
+  <polygon points="20,22 23.23,23.35 26,28" fill="#ffffff" />
+  <polygon points="20,22 26,28 21.35,25.23" fill="#ffffff" fill-opacity="0.72" />
+  <!-- SW -->
+  <polygon points="20,22 18.65,25.23 14,28" fill="#ffffff" fill-opacity="0.72" />
+  <polygon points="20,22 14,28 16.77,23.35" fill="#ffffff" />
+  <!-- NW -->
+  <polygon points="20,22 16.77,20.65 14,16" fill="#ffffff" fill-opacity="0.72" />
+  <polygon points="20,22 14,16 18.65,18.77" fill="#ffffff" />
+
+  <!-- Cardinal main rays: East, South, West in pure white -->
+  <!-- East -->
+  <polygon points="20,22 23.23,20.65 33,22" fill="#ffffff" />
+  <polygon points="20,22 33,22 23.23,23.35" fill="#ffffff" fill-opacity="0.78" />
+  <!-- South -->
+  <polygon points="20,22 21.35,25.23 20,35" fill="#ffffff" fill-opacity="0.78" />
+  <polygon points="20,22 20,35 18.65,25.23" fill="#ffffff" />
+  <!-- West -->
+  <polygon points="20,22 16.77,23.35 7,22" fill="#ffffff" fill-opacity="0.78" />
+  <polygon points="20,22 7,22 16.77,20.65" fill="#ffffff" />
+
+  <!-- Elongated sharp North ray in socialworkhub orange (#fe6e00) -->
+  <polygon points="20,22 18.65,18.77 20,4" fill="#fe6e00" />
+  <polygon points="20,22 20,4 21.35,18.77" fill="#d95b00" />
 </svg>

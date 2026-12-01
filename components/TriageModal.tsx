@@ -756,36 +756,46 @@ const handlePrint = () => {
                   >
                     {isAuthRegister && (
                       <div>
-                        <label className="block text-[11px] font-semibold text-slate-700 mb-0.5">Name (optional)</label>
+                        <label htmlFor="triage-auth-name" className="block text-[11px] font-semibold text-slate-700 mb-0.5">Name (optional)</label>
                         <input
+                          id="triage-auth-name"
+                          name="name"
                           type="text"
+                          autoComplete="name"
                           placeholder="z.B. Alex M."
                           value={authName}
                           onChange={(e) => setAuthName(e.target.value)}
-                          className="w-full px-2.5 py-1.5 text-xs border border-slate-300 rounded-lg focus:ring-1 focus:ring-blue-600 focus:outline-none"
+                          className="w-full px-2.5 py-1.5 text-xs bg-white text-slate-900 placeholder:text-slate-400 border border-slate-300 rounded-lg focus:ring-1 focus:ring-blue-600 focus:outline-none"
                         />
                       </div>
                     )}
                     <div>
-                      <label className="block text-[11px] font-semibold text-slate-700 mb-0.5">Dienstliche E-Mail</label>
+                      <label htmlFor="triage-auth-email" className="block text-[11px] font-semibold text-slate-700 mb-0.5">Dienstliche E-Mail</label>
                       <input
+                        id="triage-auth-email"
+                        name="email"
                         type="email"
                         required
+                        autoComplete="email"
+                        spellCheck={false}
                         placeholder="name@traeger-berlin.de"
                         value={authEmail}
                         onChange={(e) => setAuthEmail(e.target.value)}
-                        className="w-full px-2.5 py-1.5 text-xs border border-slate-300 rounded-lg focus:ring-1 focus:ring-blue-600 focus:outline-none"
+                        className="w-full px-2.5 py-1.5 text-xs bg-white text-slate-900 placeholder:text-slate-400 border border-slate-300 rounded-lg focus:ring-1 focus:ring-blue-600 focus:outline-none"
                       />
                     </div>
                     <div>
-                      <label className="block text-[11px] font-semibold text-slate-700 mb-0.5">Passwort</label>
+                      <label htmlFor="triage-auth-password" className="block text-[11px] font-semibold text-slate-700 mb-0.5">Passwort</label>
                       <input
+                        id="triage-auth-password"
+                        name="password"
                         type="password"
                         required
+                        autoComplete={isAuthRegister ? 'new-password' : 'current-password'}
                         placeholder="••••••••"
                         value={authPass}
                         onChange={(e) => setAuthPass(e.target.value)}
-                        className="w-full px-2.5 py-1.5 text-xs border border-slate-300 rounded-lg focus:ring-1 focus:ring-blue-600 focus:outline-none"
+                        className="w-full px-2.5 py-1.5 text-xs bg-white text-slate-900 placeholder:text-slate-400 border border-slate-300 rounded-lg focus:ring-1 focus:ring-blue-600 focus:outline-none"
                       />
                     </div>
 
