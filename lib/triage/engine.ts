@@ -312,7 +312,7 @@ export function generateDeterministicTriage(input: TriageInput, allFacilities: F
     return {
       summary: `Überbrückungsleistungen & Kälteschutz für Unionsbürger (Bezirk ${targetDistrict}). § 7 SGB II Leistungsausschluss greift.`,
       legalContext: [
-        '§ 7 Abs. 1 Satz 2 SGB II (Leistungsausschluss Bürgergeld ohne Arbeitnehmerstatus)',
+        '§ 7 Abs. 1 Satz 2 SGB II (Leistungsausschluss SGB II ohne Arbeitnehmerstatus)',
         '§ 23 Abs. 3 SGB XII (Überbrückungsleistungen: Ernährung, Körperpflege, Unterkunft bis zu 1 Monat)',
         '§ 23 Abs. 3a SGB XII (Übernahme von Rückreisekosten ins Herkunftsland)',
         'ASOG Berlin (Ordnungsbehördliche Notunterbringung zur Lebensrettung / Kälteabwehr)',
@@ -462,7 +462,7 @@ export function generateDeterministicTriage(input: TriageInput, allFacilities: F
   return {
     summary: `Sozialrechtlicher Stufenplan für den Bezirk ${targetDistrict}. Existenzsicherung und Fachberatung.`,
     legalContext: [
-      'SGB II (Bürgergeld) / SGB XII (Sozialhilfe)',
+      'SGB II / SGB XII (Sozialhilfe)',
       '§ 36 SGB XII (Unterkunftssicherung)',
       'ASOG Berlin (Gefahrenabwehr bei Obdachlosigkeit)',
     ],

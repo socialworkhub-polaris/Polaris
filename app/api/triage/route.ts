@@ -251,7 +251,7 @@ WICHTIGE FACHLICHE REGELN:
 2. JUNGE VOLLJÄHRIGE (18–21 Jahre):
    - Vorrangig Hilfen für junge Volljährige (§ 41 SGB VIII) und jugendspezifische Notaufnahmen / Sleep-Ins prüfen. Nicht ungefiltert in reguläre Erwachsenen-Männerunterkünfte vermitteln.
 3. EU-BÜRGER OHNE LEISTUNGSBEZUG / ERWERBSTÄTIGKEIT:
-   - § 7 Abs. 1 Satz 2 SGB II schließt Bürgergeld ohne Arbeitnehmerfreizügigkeit aus (kein Jobcenter-Erstgang!).
+   - § 7 Abs. 1 Satz 2 SGB II schließt SGB-II-Leistungen ohne Arbeitnehmerfreizügigkeit aus (kein Jobcenter-Erstgang!).
    - Vorrangig Überbrückungsleistungen nach § 23 Abs. 3 SGB XII beim Sozialamt für bis zu 1 Monat, Rückreisehilfen (§ 23 Abs. 3a SGB XII), Kältehilfeschutz via ASOG und Europaberatung.
 4. FEHLENDE POSTALISCHE ERREICHBARKEIT:
    - Fehlt eine Melde-/Postadresse: Zwingend als Vorbedingung oder Schritt 1 die Einrichtung einer postalischen Erreichbarkeitsanschrift (z. B. Diakonie, Caritas, Tagesstätte) festlegen, da Anträge sonst nach §§ 60 ff. SGB I unwirksam bleiben.

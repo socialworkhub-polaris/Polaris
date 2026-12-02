@@ -10,7 +10,7 @@ export type HousingStatus =
 
 export type UrgencyLevel = 'acute' | 'high' | 'medium' | 'low';
 export type LegalResidenceStatus = 'german' | 'eu_citizen' | 'third_country' | 'unclear';
-export type BenefitStatus = 'none' | 'buergergeld' | 'sozialamt' | 'asylblg' | 'employed' | 'unknown';
+export type BenefitStatus = 'none' | 'sozialamt' | 'asylblg' | 'employed' | 'unknown';
 
 export interface TriageInput {
   clientAge?: number;
