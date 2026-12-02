@@ -477,38 +477,26 @@ Mit freundlichen Grüßen,
           </div>
 
           {/* ========================================================================= */}
-          {/* OPTION 2: 60-DAY PILOT (IF CODE ACTIVE) OR 14-DAY FREE TEAM TRIAL         */}
+          {/* OPTION 2: 14-DAY FREE TEAM TRIAL (ONLY WHEN NO PILOT CODE IS ACTIVE)      */}
           {/* ========================================================================= */}
-          {!isCurrentOrgActive && (
-            <div className={`p-5 rounded-2xl space-y-3.5 print:hidden border-2 ${
-              pendingPilotCode
-                ? 'bg-gradient-to-r from-emerald-500/15 via-emerald-500/10 to-slate-800/60 border-emerald-500/40'
-                : 'bg-gradient-to-r from-amber-500/15 via-amber-500/10 to-slate-800/60 border-amber-500/40'
-            }`}>
+          {!isCurrentOrgActive && !pendingPilotCode && (
+            <div className="p-5 rounded-2xl space-y-3.5 print:hidden border-2 bg-gradient-to-r from-amber-500/15 via-amber-500/10 to-slate-800/60 border-amber-500/40">
               <div className="flex items-center justify-between gap-2 flex-wrap">
                 <div className="flex items-center gap-2">
-                  <div className={`p-1.5 rounded-lg ${pendingPilotCode ? 'bg-emerald-500/20 text-emerald-300' : 'bg-amber-500/20 text-amber-300'}`}>
+                  <div className="p-1.5 rounded-lg bg-amber-500/20 text-amber-300">
                     <Sparkles className="w-4 h-4" />
                   </div>
                   <h3 className="text-sm font-extrabold text-white tracking-wide">
-                    {pendingPilotCode
-                      ? '60-Tage-Pilotphase (Pilot-Code aktiv)'
-                      : 'Option 2: 14 Tage kostenlos als Team testen'}
+                    Option 2: 14 Tage kostenlos als Team testen
                   </h3>
                 </div>
-                <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider ${
-                  pendingPilotCode
-                    ? 'bg-emerald-400 text-slate-950'
-                    : 'bg-amber-400 text-slate-950'
-                }`}>
-                  {pendingPilotCode ? `Code: ${pendingPilotCode}` : 'Sofortstart ohne Code'}
+                <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-amber-400 text-slate-950">
+                  Sofortstart ohne Code
                 </span>
               </div>
 
-              <p className={`text-xs leading-relaxed ${pendingPilotCode ? 'text-emerald-100/90' : 'text-amber-100/90'}`}>
-                {pendingPilotCode
-                  ? 'Dein 60-Tage-Pilot-Code ist vorgemerkt. Erstelle jetzt dein Team, um alle Team-Funktionen (unbegrenzte Triagen, Team-Notizen & Schwarzes Brett) für 60 Tage freizuschalten.'
-                  : 'Erprobe alle Team-Features (unbegrenzte Triagen, Team-Notizen & Schwarzes Brett) sofort unverbindlich mit bis zu 10 Kolleg*innen. Endet automatisch ohne Abo.'}
+              <p className="text-xs leading-relaxed text-amber-100/90">
+                Erprobe alle Team-Features (unbegrenzte Triagen, Team-Notizen & Schwarzes Brett) sofort unverbindlich mit bis zu 10 Kolleg*innen. Endet automatisch ohne Abo.
               </p>
 
               <button
@@ -523,18 +511,10 @@ Mit freundlichen Grüßen,
                     );
                   }
                 }}
-                className={`w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 font-bold rounded-xl text-xs transition-colors shadow-sm cursor-pointer ${
-                  pendingPilotCode
-                    ? 'bg-emerald-500 hover:bg-emerald-400 text-slate-950'
-                    : 'bg-amber-500 hover:bg-amber-400 text-slate-950'
-                }`}
+                className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 font-bold rounded-xl text-xs transition-colors shadow-sm cursor-pointer bg-amber-500 hover:bg-amber-400 text-slate-950"
               >
                 <Sparkles className="w-4 h-4" />
-                <span>
-                  {pendingPilotCode
-                    ? '60-Tage-Pilot-Team erstellen'
-                    : '14 Tage kostenlos als Team testen'}
-                </span>
+                <span>14 Tage kostenlos als Team testen</span>
                 <ArrowRight className="w-4 h-4" />
               </button>
             </div>
