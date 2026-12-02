@@ -319,9 +319,9 @@ export default function UserMenu({
         </button>
 
         {isOpen && (
-          <div className="fixed inset-0 z-[70] overflow-y-auto bg-black/50 backdrop-blur-sm p-4">
+          <div className="fixed inset-0 z-[70] overflow-y-auto bg-black/50 backdrop-blur-sm p-3 sm:p-4">
             <div className="flex min-h-full items-center justify-center">
-              <div className="relative w-full max-w-md rounded-2xl bg-white p-6 sm:p-7 shadow-2xl border border-slate-200 my-8 text-slate-900">
+              <div className="relative w-full max-w-2xl rounded-2xl bg-white p-5 sm:p-6 shadow-2xl border border-slate-200 my-3 text-slate-900">
               <button
                 onClick={() => {
                   setIsOpen(false);
@@ -398,21 +398,19 @@ export default function UserMenu({
                 </div>
               ) : (
                 <>
-                  <h2 className="text-base font-bold text-slate-900 mb-1 pr-6">
+                  <h2 className="text-base font-bold text-slate-900 mb-0.5 pr-6">
                     {isRegister ? 'Fachkraft-Konto für Polaris erstellen' : 'Bei Polaris anmelden'}
                   </h2>
-                  <p className="text-xs text-slate-600 mb-4">
+                  <p className="text-xs text-slate-600 mb-3">
                     Verwalte Favoriten, synchronisiere Notizen und nutze Triage im Team.
                   </p>
 
                   {pendingPilotCode && (
-                    <div className="mb-4 rounded-lg bg-emerald-50 border border-emerald-200 p-3 text-xs text-emerald-950 flex items-start gap-2.5">
-                      <KeyRound className="w-4 h-4 text-emerald-700 shrink-0 mt-0.5" />
-                      <div className="leading-snug">
-                        <span>
-                          60-Tage-Pilot-Code hinterlegt – erstelle jetzt dein Fachkraft-Konto, um direkt dein Team anzulegen.
-                        </span>
-                      </div>
+                    <div className="mb-3 rounded-lg bg-emerald-50 border border-emerald-200 px-3 py-2 text-xs text-emerald-950 flex items-center gap-2">
+                      <KeyRound className="w-4 h-4 text-emerald-700 shrink-0" />
+                      <span className="leading-snug">
+                        60-Tage-Pilot-Code hinterlegt – erstelle jetzt dein Fachkraft-Konto, um direkt dein Team anzulegen.
+                      </span>
                     </div>
                   )}
 
@@ -434,7 +432,7 @@ export default function UserMenu({
                 type="button"
                 disabled
                 aria-disabled="true"
-                className="w-full flex items-center justify-between gap-2 rounded-lg border border-slate-300 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-600 opacity-60 cursor-not-allowed mb-2.5"
+                className="w-full flex items-center justify-between gap-2 rounded-lg border border-slate-300 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-600 opacity-60 cursor-not-allowed mb-3"
               >
                 <span className="flex items-center gap-2">
                   <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
@@ -462,11 +460,7 @@ export default function UserMenu({
                 </span>
               </button>
 
-              <p className="text-[11px] text-slate-600 text-center mb-3">
-                Anmeldung und Registrierung erfolgen aktuell per E-Mail und Passwort.
-              </p>
-
-              <div className="relative mb-4 flex items-center justify-center">
+              <div className="relative mb-3 flex items-center justify-center">
                 <div className="w-full border-t border-slate-200" />
                 <span className="bg-white px-2 text-[10px] uppercase font-bold text-slate-400 absolute">
                   oder mit E-Mail
@@ -474,10 +468,10 @@ export default function UserMenu({
               </div>
 
               {/* Form */}
-              <form onSubmit={handleEmailAuth} className="space-y-3">
-                {isRegister && (
-                  <>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <form onSubmit={handleEmailAuth} className="space-y-2.5">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-2.5">
+                  {isRegister && (
+                    <>
                       <div>
                         <label htmlFor="usermenu-auth-name" className="block text-[11px] font-semibold text-slate-700 mb-0.5">
                           Name / Pseudonym <span className="text-slate-400 font-normal">(optional)</span>
@@ -490,7 +484,7 @@ export default function UserMenu({
                           value={fullName}
                           onChange={(e) => setFullName(e.target.value)}
                           placeholder="z.B. Alex M."
-                          className="w-full rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-1 focus:ring-slate-900"
+                          className="w-full h-9 rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-1 focus:ring-slate-900"
                         />
                       </div>
 
@@ -506,12 +500,10 @@ export default function UserMenu({
                           value={facility}
                           onChange={(e) => setFacility(e.target.value)}
                           placeholder="z.B. Caritas, Diakonie..."
-                          className="w-full rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-1 focus:ring-slate-900"
+                          className="w-full h-9 rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-1 focus:ring-slate-900"
                         />
                       </div>
-                    </div>
 
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                       <div>
                         <label className="block text-[11px] font-semibold text-slate-700 mb-0.5">
                           Arbeitsbereich
@@ -519,7 +511,7 @@ export default function UserMenu({
                         <select
                           value={workArea}
                           onChange={(e) => setWorkArea(e.target.value)}
-                          className="w-full rounded-md border border-slate-300 bg-white px-2 py-1.5 text-[11px] text-slate-900 focus:outline-none focus:ring-1 focus:ring-slate-900"
+                          className="w-full h-9 rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-sm text-slate-900 focus:outline-none focus:ring-1 focus:ring-slate-900"
                         >
                           {WORK_AREAS.map((wa) => (
                             <option key={wa} value={wa}>{wa}</option>
@@ -534,7 +526,7 @@ export default function UserMenu({
                         <select
                           value={district}
                           onChange={(e) => setDistrict(e.target.value)}
-                          className="w-full rounded-md border border-slate-300 bg-white px-2 py-1.5 text-[11px] text-slate-900 focus:outline-none focus:ring-1 focus:ring-slate-900"
+                          className="w-full h-9 rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-sm text-slate-900 focus:outline-none focus:ring-1 focus:ring-slate-900"
                         >
                           <option value="Keine Angabe">Keine Angabe</option>
                           <option value="Überbezirklich / Ganz Berlin">Überbezirklich / Ganz Berlin</option>
@@ -543,48 +535,48 @@ export default function UserMenu({
                           ))}
                         </select>
                       </div>
-                    </div>
-                  </>
-                )}
+                    </>
+                  )}
 
-                <div>
-                  <label htmlFor="usermenu-auth-email" className="block text-[11px] font-semibold text-slate-700 mb-0.5">
-                    Dienstliche oder private E-Mail
-                  </label>
-                  <input
-                    id="usermenu-auth-email"
-                    name="email"
-                    type="email"
-                    required
-                    autoComplete="email"
-                    spellCheck={false}
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    placeholder="name@traeger.de"
-                    className="w-full rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-1 focus:ring-slate-900"
-                  />
-                </div>
+                  <div>
+                    <label htmlFor="usermenu-auth-email" className="block text-[11px] font-semibold text-slate-700 mb-0.5">
+                      Dienstliche oder private E-Mail
+                    </label>
+                    <input
+                      id="usermenu-auth-email"
+                      name="email"
+                      type="email"
+                      required
+                      autoComplete="email"
+                      spellCheck={false}
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      placeholder="name@traeger.de"
+                      className="w-full h-9 rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-1 focus:ring-slate-900"
+                    />
+                  </div>
 
-                <div>
-                  <label htmlFor="usermenu-auth-password" className="block text-[11px] font-semibold text-slate-700 mb-0.5">
-                    Passwort
-                  </label>
-                  <input
-                    id="usermenu-auth-password"
-                    name="password"
-                    type="password"
-                    required
-                    autoComplete={isRegister ? 'new-password' : 'current-password'}
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    placeholder="••••••••"
-                    className="w-full rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-1 focus:ring-slate-900"
-                  />
+                  <div>
+                    <label htmlFor="usermenu-auth-password" className="block text-[11px] font-semibold text-slate-700 mb-0.5">
+                      Passwort
+                    </label>
+                    <input
+                      id="usermenu-auth-password"
+                      name="password"
+                      type="password"
+                      required
+                      autoComplete={isRegister ? 'new-password' : 'current-password'}
+                      value={password}
+                      onChange={(e) => setPassword(e.target.value)}
+                      placeholder="••••••••"
+                      className="w-full h-9 rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-1 focus:ring-slate-900"
+                    />
+                  </div>
                 </div>
 
                 {isRegister && (
                   <>
-                    <div className="pt-1">
+                    <div className="pt-0.5">
                       <label className="flex items-start gap-2.5 cursor-pointer text-slate-700 select-none">
                         <input
                           type="checkbox"
@@ -596,7 +588,7 @@ export default function UserMenu({
                           <span className="font-semibold text-slate-800">
                             Newsletter für Soziale Arbeit abonnieren
                           </span>
-                          <p className="text-[10px] text-slate-500 mt-0.5 leading-normal">
+                          <p className="text-[10px] text-slate-500 mt-0.5 leading-snug">
                             Monatliche Updates zu Kältehilfe, neuen Hilfsangeboten & SGB-Rechtsänderungen in Berlin. Jederzeit mit 1 Klick abbestellbar.
                           </p>
                         </div>
@@ -607,7 +599,7 @@ export default function UserMenu({
                       id="usermenu-legal-consent"
                       checked={acceptedLegal}
                       onChange={setAcceptedLegal}
-                      className="pt-1"
+                      className="pt-0.5"
                     />
                   </>
                 )}
@@ -615,7 +607,7 @@ export default function UserMenu({
                 <button
                   type="submit"
                   disabled={submitting || (isRegister && !acceptedLegal)}
-                  className="w-full mt-2 rounded-lg bg-slate-900 py-2 text-xs font-semibold text-white hover:bg-slate-800 disabled:opacity-50 transition shadow-sm cursor-pointer"
+                  className="w-full rounded-lg bg-slate-900 py-2 text-xs font-semibold text-white hover:bg-slate-800 disabled:opacity-50 transition shadow-sm cursor-pointer"
                 >
                   {submitting
                     ? 'Verarbeite...'
@@ -639,7 +631,7 @@ export default function UserMenu({
                 )}
               </form>
 
-              <div className="mt-4 text-center space-y-2">
+              <div className="mt-3 text-center space-y-1.5">
                 <button
                   type="button"
                   onClick={() => {
@@ -669,7 +661,7 @@ export default function UserMenu({
             </>
           )}
 
-              <LegalFooter openInNewTab className="mt-4" />
+              <LegalFooter openInNewTab className="mt-3 !pb-0" />
               </div>
             </div>
           </div>
