@@ -11,7 +11,7 @@ Polaris assists social workers and frontline practitioners in navigating Berlin'
 
 * **Socio-Legal Triage Wizard (`/api/triage`):**
   * **0-Token Deterministic Safeguards:** Hard-coded statutory filters preventing routing errors (e.g., minors $<18$ locked to SGB VIII and blocked from adult homeless shelters; strict municipal jurisdiction matching).
-  * **AI Stufenplan Generation (Mistral AI EU):** Generates structured 2–3 phase emergency roadmaps (`sofort`, `behoerde`, `beratung`) citing German statutory laws (§ 8a SGB VIII, § 36 SGB XII, ASOG Berlin) with required documents checklists. 100% EU-hosted & DSGVO / § 35 SGB I compliant.
+  * **AI Stufenplan Generation (Mistral AI EU):** Generates structured 2–3 phase emergency roadmaps (`sofort`, `behoerde`, `beratung`) citing German statutory laws (§ 8a SGB VIII, § 36 SGB XII, ASOG Berlin) with required documents checklists. EU-hosted (Paris) & DSGVO / § 35 SGB I compliant.
 * **1-Click Multi-Language Translation (`/api/translate`):**
   * Translates the client action plan and required document checklist into **Ukrainian (🇺🇦), English (🇬🇧), Polish (🇵🇱), Arabic (🇸🇾), and Russian (🇷🇺)** for non-German speaking clients.
 * **High-Performance Database (Supabase PostgreSQL):**
@@ -31,7 +31,7 @@ Polaris assists social workers and frontline practitioners in navigating Berlin'
 * **Framework:** [Next.js 14](https://nextjs.org/) (App Router, React 18, TypeScript)
 * **Styling:** [Tailwind CSS](https://tailwindcss.com/)
 * **Database:** [Supabase](https://supabase.com/) (PostgreSQL with Row Level Security)
-* **Mapping:** [Leaflet](https://leafletjs.com/), [React-Leaflet](https://react-leaflet.js.org/) & [Protomaps PMTiles](https://protomaps.com/) (100% DSGVO / § 35 SGB I konform, Self-Hosted Vector Tiles & LOR-Zuständigkeitsgrenzen)
+* **Mapping:** [Leaflet](https://leafletjs.com/), [React-Leaflet](https://react-leaflet.js.org/) & [Protomaps PMTiles](https://protomaps.com/) (DSGVO / § 35 SGB I, Self-Hosted Vector Tiles & LOR-Zuständigkeitsgrenzen)
 * **AI & Search:** Mistral AI (EU-hosted `mistral-small-latest` via Paris data centers) & Exa Neural Search
 * **Icons:** [Lucide React](https://lucide.dev/)
 
@@ -57,7 +57,7 @@ Create a `.env.local` file in the root directory:
 NEXT_PUBLIC_SUPABASE_URL=https://<your-project>.supabase.co
 NEXT_PUBLIC_SUPABASE_ANON_KEY=<your-anon-key>
 
-# AI & Search (100% EU Data Residency)
+# AI & Search (EU Data Residency)
 MISTRAL_API_KEY=<your-mistral-api-key>
 AI_BASE_URL=https://api.mistral.ai/v1
 AI_MODEL=mistral-small-latest

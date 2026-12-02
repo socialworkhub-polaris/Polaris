@@ -602,8 +602,19 @@ export const TeamModal: React.FC<TeamModalProps> = ({
                 : 'border-transparent hover:text-slate-900'
             }`}
           >
-            <Sparkles className="w-3.5 h-3.5 text-amber-500" />
-            <span>Neues Team {!hasUsedTrial && <span className="ml-1 text-[10px] px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-800 font-bold border border-amber-200">14 Tage gratis</span>}</span>
+            <Sparkles className={`w-3.5 h-3.5 ${pendingPilotCode ? 'text-emerald-500' : 'text-amber-500'}`} />
+            <span>
+              Neues Team{' '}
+              {pendingPilotCode ? (
+                <span className="ml-1 text-[10px] px-1.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-bold border border-emerald-200">
+                  60 Tage Pilot
+                </span>
+              ) : !hasUsedTrial ? (
+                <span className="ml-1 text-[10px] px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-800 font-bold border border-amber-200">
+                  14 Tage gratis
+                </span>
+              ) : null}
+            </span>
           </button>
         </div>
 
@@ -1313,9 +1324,9 @@ export const TeamModal: React.FC<TeamModalProps> = ({
               <div className="flex items-center justify-between text-[11px] text-slate-400 px-1 pt-0.5">
                 <span className="flex items-center gap-1">
                   <ShieldCheck className="w-3.5 h-3.5 text-emerald-500" />
-                  <span>100% datenschutzkonform nach DSGVO</span>
+                  <span>Datenschutz by Design • Keine Klientendaten</span>
                 </span>
-                <span>Hosting in Deutschland (EU)</span>
+                <span>KI-Verarbeitung in der EU (Mistral AI)</span>
               </div>
             </form>
           )}

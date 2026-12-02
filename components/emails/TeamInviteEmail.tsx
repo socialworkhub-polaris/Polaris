@@ -60,7 +60,7 @@ export function TeamInviteEmail({
               <Text style={featureItem}>📌 <strong>Gemeinsames Schwarzes Brett:</strong> Schnelle Schichtübergabe und teaminterne Hinweise.</Text>
               <Text style={featureItem}>🏢 <strong>Einrichtungs-Notizen:</strong> Eigene Erfahrungswerte & Ansprechpartner zu Berliner Trägern festhalten.</Text>
               <Text style={featureItem}>🧭 <strong>Socio-Legal Triage:</strong> Rechtssichere Stufenpläne (SGB II, VIII, XII & ASOG) erstellen.</Text>
-              <Text style={featureItem}>🔒 <strong>100% DSGVO & § 35 SGB I:</strong> Hosting in der EU, keine permanente Speicherung von Klienten-PII.</Text>
+              <Text style={featureItem}>🔒 <strong>DSGVO &amp; § 35 SGB I:</strong> Verarbeitung in der EU, keine permanente Speicherung von Klienten-PII.</Text>
             </Section>
 
             {/* Code Highlight Box */}

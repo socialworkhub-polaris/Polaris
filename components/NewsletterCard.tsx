@@ -92,7 +92,7 @@ export function NewsletterCard() {
 
       <div className="mt-2.5 flex items-center gap-1.5 text-[10px] text-slate-400">
         <ShieldCheck className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
-        <span>100% DSGVO-konform (Brevo Frankfurt). Abmeldung jederzeit mit 1 Klick.</span>
+        <span>DSGVO-konformer Versand über Brevo (Frankfurt). Abmeldung jederzeit mit 1 Klick.</span>
       </div>
     </div>
   );

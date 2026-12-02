@@ -50,6 +50,21 @@ export const TeamFeatureShowcaseModal: React.FC<TeamFeatureShowcaseModalProps> =
   const [checkoutLoading, setCheckoutLoading] = useState(false);
   const [checkoutError, setCheckoutError] = useState<string | null>(null);
   const [isAvvOpen, setIsAvvOpen] = useState(false);
+  const [hasPilotCode, setHasPilotCode] = useState(false);
+
+  useEffect(() => {
+    const syncPilot = () => {
+      if (typeof window === 'undefined') return;
+      try {
+        setHasPilotCode(Boolean((localStorage.getItem('polaris_pending_pilot_code') || '').trim()));
+      } catch {
+        setHasPilotCode(false);
+      }
+    };
+    syncPilot();
+    window.addEventListener('polaris:pilot-code-updated', syncPilot);
+    return () => window.removeEventListener('polaris:pilot-code-updated', syncPilot);
+  }, [isOpen]);
 
   // Sync initial tab when opened
   useEffect(() => {
@@ -148,7 +163,7 @@ export const TeamFeatureShowcaseModal: React.FC<TeamFeatureShowcaseModalProps> =
                     Träger- & Team-Paket
                   </span>
                   <span className="text-[11px] font-bold px-2 py-0.5 rounded-md bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
-                    14 Tage gratis testen
+                    {hasPilotCode ? '60 Tage Pilot' : '14 Tage gratis testen'}
                   </span>
                 </div>
                 <h2 className="text-xl font-bold text-white mt-1">
@@ -600,7 +615,7 @@ export const TeamFeatureShowcaseModal: React.FC<TeamFeatureShowcaseModalProps> =
         <div className="px-6 py-3 bg-slate-950 border-t border-slate-800 flex items-center justify-between text-xs text-slate-400">
           <div className="flex items-center gap-2">
             <ShieldCheck className="w-4 h-4 text-emerald-400" />
-            <span className="hidden sm:inline">100% datenschutzkonform nach DSGVO & § 35 SGB I</span>
+            <span className="hidden sm:inline">Datenschutz by Design • DSGVO &amp; § 35 SGB I</span>
             <span className="sm:hidden">DSGVO & § 35 SGB I</span>
           </div>
           <button

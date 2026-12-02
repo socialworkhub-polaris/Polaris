@@ -166,7 +166,7 @@ export function NewsletterModal({ isOpen, onClose }: NewsletterModalProps) {
               {/* Trust Badge */}
               <div className="p-2.5 bg-slate-50 border border-slate-200/80 rounded-lg flex items-center gap-2 text-[11px] text-slate-500">
                 <ShieldCheck className="w-4 h-4 text-emerald-600 shrink-0" />
-                <span>100% DSGVO-konform: Versand über Brevo auf Servern in Frankfurt am Main.</span>
+                <span>DSGVO-konformer Versand über Brevo auf Servern in Frankfurt am Main.</span>
               </div>
 
               {/* Action Buttons */}

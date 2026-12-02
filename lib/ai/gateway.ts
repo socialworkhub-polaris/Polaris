@@ -1,7 +1,7 @@
 /**
  * Isolated AI Gateway & LLM Orchestrator for Polaris
  *
- * Primary Provider: Mistral AI (100% EU-Hosted & DSGVO / § 35 SGB I Compliant, Paris/France)
+ * Primary Provider: Mistral AI (EU-Hosted & DSGVO / § 35 SGB I Compliant, Paris/France)
  * Resilient fallback chain and Vercel AI Gateway support.
  *
  * Includes built-in timeout abort controllers, response sanitation, and fallback guarantees.

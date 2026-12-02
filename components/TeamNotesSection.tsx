@@ -78,6 +78,21 @@ export const TeamNotesSection: React.FC<TeamNotesSectionProps> = ({
 
   const [notes, setNotes] = useState<FacilityTeamNote[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
+  const [hasPilotCode, setHasPilotCode] = useState(false);
+
+  useEffect(() => {
+    const syncPilot = () => {
+      if (typeof window === 'undefined') return;
+      try {
+        setHasPilotCode(Boolean((localStorage.getItem('polaris_pending_pilot_code') || '').trim()));
+      } catch {
+        setHasPilotCode(false);
+      }
+    };
+    syncPilot();
+    window.addEventListener('polaris:pilot-code-updated', syncPilot);
+    return () => window.removeEventListener('polaris:pilot-code-updated', syncPilot);
+  }, []);
   const [isAdding, setIsAdding] = useState<boolean>(false);
   const [selectedCategory, setSelectedCategory] = useState<NoteCategory>('intake_tip');
   const [content, setContent] = useState<string>('');
@@ -208,7 +223,7 @@ export const TeamNotesSection: React.FC<TeamNotesSectionProps> = ({
             className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-indigo-600 hover:bg-indigo-500 text-white rounded-lg text-xs font-bold shadow-sm transition-colors cursor-pointer"
           >
             <Sparkles className="w-3.5 h-3.5 text-amber-300" />
-            <span>Vorteile ansehen & 14 Tage testen</span>
+            <span>{hasPilotCode ? 'Vorteile ansehen & Pilot starten' : 'Vorteile ansehen & 14 Tage testen'}</span>
           </button>
 
           <button

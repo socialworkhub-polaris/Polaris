@@ -540,7 +540,7 @@ const handlePrint = () => {
                   </span>
                   <span className="text-[11px] text-indigo-200 flex items-center gap-1">
                     <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
-                    <span>100% DSGVO-konform (Zero-PII)</span>
+                    <span>Datenschutz by Design (Zero-PII)</span>
                   </span>
                   <span className="text-[11px] text-indigo-200 flex items-center gap-1">
                     <Sparkles className="w-3.5 h-3.5 text-amber-300" />
@@ -865,7 +865,7 @@ const handlePrint = () => {
                       <span>Akut-Einsatz? Direkt zur Basis-Triage (Ohne Login)</span>
                     </button>
                     <span className="text-[10px] text-slate-500 mt-1 block">
-                      100% kostenfrei, unbegrenzt & offline-sicher (0-Token Engine).
+                      Kostenfrei, unbegrenzt &amp; offline-fähig (0-Token Engine).
                     </span>
                   </div>
 
@@ -1127,7 +1127,7 @@ const handlePrint = () => {
                 <div className="mt-1.5 flex flex-wrap items-center justify-between gap-1 text-[11px] text-slate-500">
                   <span className="flex items-center gap-1.5 text-slate-600">
                     <ShieldCheck className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
-                    <span>Powered by <strong>Mistral AI</strong> (EU-Server, Paris) • 100% DSGVO- &amp; § 35 SGB I-konform</span>
+                    <span>Powered by <strong>Mistral AI</strong> (EU-Server, Paris) • DSGVO &amp; § 35 SGB I (Zero-PII)</span>
                   </span>
                   <span className="text-[10px] text-slate-400 font-mono">Zero-Data-Retention (kein Modell-Training)</span>
                 </div>
