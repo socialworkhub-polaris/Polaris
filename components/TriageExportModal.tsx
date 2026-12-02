@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import {
   X,
   Printer,
@@ -347,149 +348,12 @@ Wichtige Schritte für Sie:
     }
   };
 
-  return (
-    <div className="fixed inset-0 z-[60] overflow-y-auto bg-slate-900/80 backdrop-blur-xs flex items-center justify-center p-2 sm:p-4 print:p-0 print:bg-white print:static print:block">
-      <div className="relative w-full max-w-4xl bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden flex flex-col max-h-[92vh] print:max-h-none print:shadow-none print:border-none print:w-full print:rounded-none">
-        
-        {/* Modal Top Control Bar (Screen only, hidden on print) */}
-        <div className="p-4 bg-slate-950 text-white flex items-center justify-between border-b border-slate-800 print:hidden shrink-0">
-          <div className="flex items-center gap-3">
-            <div className="p-2 bg-blue-600/30 border border-blue-500/40 rounded-xl text-blue-400">
-              <FileText className="w-5 h-5" />
-            </div>
-            <div>
-              <h2 className="text-sm sm:text-base font-bold text-white flex items-center gap-2">
-                <span>Stufenplan-Export &amp; Aktenvermerk</span>
-                <span className="text-[10px] uppercase tracking-wider font-extrabold bg-blue-500/20 text-blue-300 px-2 py-0.5 rounded border border-blue-400/30">
-                  DIN A4
-                </span>
-              </h2>
-              <p className="text-xs text-slate-400">
-                Behördenkonformer Aktenvermerk für Träger oder druckfertiger Klienten-Laufzettel
-              </p>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={onClose}
-              className="p-2 text-slate-400 hover:text-white hover:bg-slate-800 rounded-lg transition-colors cursor-pointer"
-            >
-              <X className="w-5 h-5" />
-            </button>
-          </div>
-        </div>
-
-        {/* Mode Switcher & Meta Inputs Bar (Screen only) */}
-        <div className="p-4 bg-slate-50 border-b border-slate-200 print:hidden space-y-3 shrink-0">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            {/* Mode Tabs */}
-            <div className="flex items-center p-1 bg-slate-200/80 rounded-xl text-xs font-semibold">
-              <button
-                type="button"
-                onClick={() => setExportMode('aktenvermerk')}
-                className={`flex items-center gap-2 px-3 py-1.5 rounded-lg transition-all cursor-pointer ${
-                  exportMode === 'aktenvermerk'
-                    ? 'bg-white text-slate-900 shadow-xs'
-                    : 'text-slate-600 hover:text-slate-900'
-                }`}
-              >
-                <FileText className="w-3.5 h-3.5 text-blue-600" />
-                <span>Fachlicher Aktenvermerk (Akte / Träger)</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => setExportMode('klient')}
-                className={`flex items-center gap-2 px-3 py-1.5 rounded-lg transition-all cursor-pointer ${
-                  exportMode === 'klient'
-                    ? 'bg-white text-slate-900 shadow-xs'
-                    : 'text-slate-600 hover:text-slate-900'
-                }`}
-              >
-                <UserCheck className="w-3.5 h-3.5 text-emerald-600" />
-                <span>Klienten-Laufzettel (Handout)</span>
-              </button>
-            </div>
-
-            {/* Quick Action Buttons */}
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                onClick={handleCopyText}
-                className="flex items-center gap-1.5 px-3 py-2 bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 rounded-xl text-xs font-semibold transition-colors cursor-pointer shadow-2xs"
-                title="In Zwischenablage kopieren (z. B. für PROSOZ, OPEN oder Word)"
-              >
-                {copied ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
-                <span>{copied ? 'Kopiert!' : 'Text kopieren'}</span>
-              </button>
-              <button
-                type="button"
-                onClick={handleDownloadHtml}
-                className="flex items-center gap-1.5 px-3 py-2 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-semibold transition-colors cursor-pointer shadow-2xs"
-                title="Als eigenständige HTML-Datei für Dokumentenablage speichern"
-              >
-                <Download className="w-3.5 h-3.5 text-blue-400" />
-                <span>Datei speichern</span>
-              </button>
-              <button
-                type="button"
-                onClick={handlePrint}
-                className="flex items-center gap-1.5 px-4 py-2 bg-blue-600 hover:bg-blue-500 text-white rounded-xl text-xs font-bold transition-colors cursor-pointer shadow-xs"
-              >
-                <Printer className="w-3.5 h-3.5" />
-                <span>Drucken / PDF</span>
-              </button>
-            </div>
-          </div>
-
-          {/* Aktenvermerk Meta Inputs (only shown in aktenvermerk mode) */}
-          {exportMode === 'aktenvermerk' && (
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-1">
-              <div>
-                <label className="block text-[11px] font-semibold text-slate-600 mb-0.5">
-                  Aktenzeichen / Fall-ID:
-                </label>
-                <input
-                  type="text"
-                  value={caseId}
-                  onChange={(e) => setCaseId(e.target.value)}
-                  className="w-full px-2.5 py-1.5 bg-white border border-slate-300 rounded-lg text-xs font-mono font-semibold text-slate-800 focus:outline-none focus:ring-1 focus:ring-blue-500"
-                />
-              </div>
-              <div>
-                <label className="block text-[11px] font-semibold text-slate-600 mb-0.5">
-                  Träger / Einrichtung:
-                </label>
-                <input
-                  type="text"
-                  value={agencyName}
-                  onChange={(e) => setAgencyName(e.target.value)}
-                  className="w-full px-2.5 py-1.5 bg-white border border-slate-300 rounded-lg text-xs font-medium text-slate-800 focus:outline-none focus:ring-1 focus:ring-blue-500"
-                />
-              </div>
-              <div>
-                <label className="block text-[11px] font-semibold text-slate-600 mb-0.5">
-                  Bearbeitende Fachkraft:
-                </label>
-                <input
-                  type="text"
-                  value={caseworkerName}
-                  onChange={(e) => setCaseworkerName(e.target.value)}
-                  className="w-full px-2.5 py-1.5 bg-white border border-slate-300 rounded-lg text-xs font-medium text-slate-800 focus:outline-none focus:ring-1 focus:ring-blue-500"
-                />
-              </div>
-            </div>
-          )}
-        </div>
-
-        {/* Document Scroll Container */}
-        <div className="p-4 sm:p-8 overflow-y-auto bg-slate-100/70 print:p-0 print:bg-white print:overflow-visible">
-          
-          {/* DIN A4 PAPER SHEET */}
-          <div
-            className="polaris-print-sheet max-w-[760px] mx-auto bg-white p-6 sm:p-10 rounded-xl shadow-lg border border-slate-200 text-slate-900 font-sans print:border-none print:shadow-none print:p-0 print:max-w-none print:w-full"
-          >
+  const renderPrintSheet = (isPortalPrint: boolean) => (
+    <div
+      className={`${
+        isPortalPrint ? 'polaris-print-sheet ' : ''
+      }max-w-[760px] mx-auto bg-white p-6 sm:p-10 rounded-xl shadow-lg border border-slate-200 text-slate-900 font-sans print:border-none print:shadow-none print:p-0 print:max-w-none print:w-full`}
+    >
             
             {/* ========================================================== */}
             {/* VIEW A: FACHLICHER AKTENVERMERK                            */}
@@ -798,10 +662,160 @@ Wichtige Schritte für Sie:
               </div>
             )}
 
+    </div>
+  );
+
+  return (
+    <>
+      <div className="fixed inset-0 z-[60] overflow-y-auto bg-slate-900/80 backdrop-blur-xs flex items-center justify-center p-2 sm:p-4 print:hidden">
+        <div className="relative w-full max-w-4xl bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden flex flex-col max-h-[92vh]">
+          {/* Modal Top Control Bar (Screen only, hidden on print) */}
+          <div className="p-4 bg-slate-950 text-white flex items-center justify-between border-b border-slate-800 shrink-0">
+            <div className="flex items-center gap-3">
+              <div className="p-2 bg-blue-600/30 border border-blue-500/40 rounded-xl text-blue-400">
+                <FileText className="w-5 h-5" />
+              </div>
+              <div>
+                <h2 className="text-sm sm:text-base font-bold text-white flex items-center gap-2">
+                  <span>Stufenplan-Export &amp; Aktenvermerk</span>
+                  <span className="text-[10px] uppercase tracking-wider font-extrabold bg-blue-500/20 text-blue-300 px-2 py-0.5 rounded border border-blue-400/30">
+                    DIN A4
+                  </span>
+                </h2>
+                <p className="text-xs text-slate-400">
+                  Behördenkonformer Aktenvermerk für Träger oder druckfertiger Klienten-Laufzettel
+                </p>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={onClose}
+                className="p-2 text-slate-400 hover:text-white hover:bg-slate-800 rounded-lg transition-colors cursor-pointer"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+          </div>
+
+          {/* Mode Switcher & Meta Inputs Bar (Screen only) */}
+          <div className="p-4 bg-slate-50 border-b border-slate-200 space-y-3 shrink-0">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              {/* Mode Tabs */}
+              <div className="flex items-center p-1 bg-slate-200/80 rounded-xl text-xs font-semibold">
+                <button
+                  type="button"
+                  onClick={() => setExportMode('aktenvermerk')}
+                  className={`flex items-center gap-2 px-3 py-1.5 rounded-lg transition-all cursor-pointer ${
+                    exportMode === 'aktenvermerk'
+                      ? 'bg-white text-slate-900 shadow-xs'
+                      : 'text-slate-600 hover:text-slate-900'
+                  }`}
+                >
+                  <FileText className="w-3.5 h-3.5 text-blue-600" />
+                  <span>Fachlicher Aktenvermerk (Akte / Träger)</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setExportMode('klient')}
+                  className={`flex items-center gap-2 px-3 py-1.5 rounded-lg transition-all cursor-pointer ${
+                    exportMode === 'klient'
+                      ? 'bg-white text-slate-900 shadow-xs'
+                      : 'text-slate-600 hover:text-slate-900'
+                  }`}
+                >
+                  <UserCheck className="w-3.5 h-3.5 text-emerald-600" />
+                  <span>Klienten-Laufzettel (Handout)</span>
+                </button>
+              </div>
+
+              {/* Quick Action Buttons */}
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={handleCopyText}
+                  className="flex items-center gap-1.5 px-3 py-2 bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 rounded-xl text-xs font-semibold transition-colors cursor-pointer shadow-2xs"
+                  title="In Zwischenablage kopieren (z. B. für PROSOZ, OPEN oder Word)"
+                >
+                  {copied ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
+                  <span>{copied ? 'Kopiert!' : 'Text kopieren'}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={handleDownloadHtml}
+                  className="flex items-center gap-1.5 px-3 py-2 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-semibold transition-colors cursor-pointer shadow-2xs"
+                  title="Als eigenständige HTML-Datei für Dokumentenablage speichern"
+                >
+                  <Download className="w-3.5 h-3.5 text-blue-400" />
+                  <span>Datei speichern</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={handlePrint}
+                  className="flex items-center gap-1.5 px-4 py-2 bg-blue-600 hover:bg-blue-500 text-white rounded-xl text-xs font-bold transition-colors cursor-pointer shadow-xs"
+                >
+                  <Printer className="w-3.5 h-3.5" />
+                  <span>Drucken / PDF</span>
+                </button>
+              </div>
+            </div>
+
+            {/* Editable Meta Fields for Aktenvermerk */}
+            {exportMode === 'aktenvermerk' && (
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
+                <div>
+                  <label className="block text-[11px] font-semibold text-slate-600 mb-0.5">
+                    Aktenzeichen / Fall-ID:
+                  </label>
+                  <input
+                    type="text"
+                    value={caseId}
+                    onChange={(e) => setCaseId(e.target.value)}
+                    className="w-full px-2.5 py-1.5 bg-white border border-slate-300 rounded-lg text-xs font-mono font-semibold text-slate-800 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[11px] font-semibold text-slate-600 mb-0.5">
+                    Träger / Einrichtung:
+                  </label>
+                  <input
+                    type="text"
+                    value={agencyName}
+                    onChange={(e) => setAgencyName(e.target.value)}
+                    className="w-full px-2.5 py-1.5 bg-white border border-slate-300 rounded-lg text-xs font-medium text-slate-800 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[11px] font-semibold text-slate-600 mb-0.5">
+                    Bearbeitende Fachkraft:
+                  </label>
+                  <input
+                    type="text"
+                    value={caseworkerName}
+                    onChange={(e) => setCaseworkerName(e.target.value)}
+                    className="w-full px-2.5 py-1.5 bg-white border border-slate-300 rounded-lg text-xs font-medium text-slate-800 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                  />
+                </div>
+              </div>
+            )}
+          </div>
+
+          {/* Document Scroll Container (Screen preview) */}
+          <div className="p-4 sm:p-8 overflow-y-auto bg-slate-100/70">
+            {renderPrintSheet(false)}
           </div>
         </div>
-
       </div>
-    </div>
+
+      {/* Dedicated Print Portal directly under document.body */}
+      {typeof document !== 'undefined' &&
+        createPortal(
+          <div className="hidden print:block polaris-print-portal">
+            {renderPrintSheet(true)}
+          </div>,
+          document.body
+        )}
+    </>
   );
 }
