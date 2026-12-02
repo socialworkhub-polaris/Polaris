@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useRef } from 'react';
-import { Sparkles, ClipboardList, Landmark } from 'lucide-react';
+import { Sparkles, ClipboardList, Landmark, KeyRound } from 'lucide-react';
 import UserMenu from '@/components/UserMenu';
 import TeamSelectorDropdown from '@/components/TeamSelectorDropdown';
 import { TeamModal } from '@/components/TeamModal';
@@ -264,6 +264,23 @@ export const Header: React.FC<HeaderProps> = ({
                 <span className="text-[10px] bg-indigo-500/20 text-indigo-300 px-1 py-0.2 rounded border border-indigo-500/30 font-bold hidden md:inline">
                   Team
                 </span>
+              </button>
+            )}
+
+            {/* 2b. Pilot-Code einlösen (nur ausgeloggt, links neben Anmelden) */}
+            {!user && (
+              <button
+                type="button"
+                onClick={() => {
+                  closeAllModals();
+                  setIsLicenseOpen(true);
+                }}
+                aria-label="Pilot-Code einlösen"
+                title="60-Tage-Pilot-Code einlösen"
+                className="inline-flex items-center gap-1.5 px-2 sm:px-3 py-1.5 bg-amber-500/15 hover:bg-amber-500/25 text-amber-200 hover:text-white border border-amber-500/40 hover:border-amber-400/70 rounded-lg transition-colors cursor-pointer text-xs font-semibold shrink-0"
+              >
+                <KeyRound className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+                <span className="hidden sm:inline">Pilot-Code einlösen</span>
               </button>
             )}
 
