@@ -92,6 +92,7 @@ export default function UserMenu({
   const [district, setDistrict] = useState('Keine Angabe / Prefer not to share');
   const [newsletterOptIn, setNewsletterOptIn] = useState(true);
   const [acceptedLegal, setAcceptedLegal] = useState(false);
+  const [pendingPilotCode, setPendingPilotCode] = useState<string | null>(null);
 
   const [error, setError] = useState<string | null>(null);
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
@@ -102,13 +103,28 @@ export default function UserMenu({
   const [unconfirmedEmail, setUnconfirmedEmail] = useState<string | null>(null);
 
   React.useEffect(() => {
+    const syncPilotCode = () => {
+      if (typeof window === 'undefined') return;
+      try {
+        const stored = (localStorage.getItem('polaris_pending_pilot_code') || '').trim().toUpperCase();
+        setPendingPilotCode(stored || null);
+      } catch {
+        setPendingPilotCode(null);
+      }
+    };
+    syncPilotCode();
     const handleOpenAuth = () => {
+      syncPilotCode();
       setIsOpen(true);
       setIsRegister(true);
     };
     window.addEventListener('polaris:open-auth', handleOpenAuth);
-    return () => window.removeEventListener('polaris:open-auth', handleOpenAuth);
-  }, []);
+    window.addEventListener('polaris:pilot-code-updated', syncPilotCode);
+    return () => {
+      window.removeEventListener('polaris:open-auth', handleOpenAuth);
+      window.removeEventListener('polaris:pilot-code-updated', syncPilotCode);
+    };
+  }, [isOpen]);
 
   if (loading) {
     return (
@@ -172,11 +188,17 @@ export default function UserMenu({
         setPassword('');
         setFullName('');
         setFacility('');
+        if (pendingPilotCode && typeof window !== 'undefined') {
+          window.dispatchEvent(new CustomEvent('polaris:open-team', { detail: { tab: 'create' } }));
+        }
       } else {
         await signInWithEmail(email, password);
         setIsOpen(false);
         setEmail('');
         setPassword('');
+        if (pendingPilotCode && typeof window !== 'undefined') {
+          window.dispatchEvent(new CustomEvent('polaris:open-team', { detail: { tab: 'create' } }));
+        }
       }
     } catch (err: any) {
       const msg = err.message || '';
@@ -292,8 +314,8 @@ export default function UserMenu({
         </button>
 
         {isOpen && (
-          <div className="fixed inset-0 z-[70] flex items-center justify-center bg-black/50 backdrop-blur-sm p-4 overflow-y-auto">
-            <div className="relative w-full max-w-md rounded-xl bg-white p-6 shadow-2xl border border-slate-200 my-8">
+          <div className="fixed inset-0 z-[70] flex items-center justify-center bg-black/50 backdrop-blur-sm p-4">
+            <div className="relative w-full max-w-md max-h-[90vh] overflow-y-auto rounded-xl bg-white p-6 sm:p-7 shadow-2xl border border-slate-200 my-4 text-slate-900">
               <button
                 onClick={() => {
                   setIsOpen(false);
@@ -370,12 +392,23 @@ export default function UserMenu({
                 </div>
               ) : (
                 <>
-                  <h2 className="text-base font-bold text-slate-900 mb-1">
+                  <h2 className="text-base font-bold text-slate-900 mb-1 pr-6">
                     {isRegister ? 'Fachkraft-Konto für Polaris erstellen' : 'Bei Polaris anmelden'}
                   </h2>
-                  <p className="text-xs text-slate-500 mb-4">
+                  <p className="text-xs text-slate-600 mb-4">
                     Verwalte Favoriten, synchronisiere Notizen und nutze Triage im Team.
                   </p>
+
+                  {pendingPilotCode && (
+                    <div className="mb-4 rounded-lg bg-emerald-50 border border-emerald-200 p-3 text-xs text-emerald-950 flex items-start gap-2.5">
+                      <KeyRound className="w-4 h-4 text-emerald-700 shrink-0 mt-0.5" />
+                      <div className="leading-snug">
+                        <span>
+                          60-Tage-Pilot-Code hinterlegt – erstelle jetzt dein Fachkraft-Konto, um direkt dein Team anzulegen.
+                        </span>
+                      </div>
+                    </div>
+                  )}
 
                   {resendSuccess && (
                     <div className="mb-3 rounded-lg bg-emerald-50 p-2.5 text-xs text-emerald-700 border border-emerald-200 flex items-center gap-1.5 font-medium">
@@ -438,39 +471,41 @@ export default function UserMenu({
               <form onSubmit={handleEmailAuth} className="space-y-3">
                 {isRegister && (
                   <>
-                    <div>
-                      <label htmlFor="usermenu-auth-name" className="block text-[11px] font-semibold text-slate-700 mb-0.5">
-                        Name / Pseudonym <span className="text-slate-400 font-normal">(optional)</span>
-                      </label>
-                      <input
-                        id="usermenu-auth-name"
-                        name="name"
-                        type="text"
-                        autoComplete="name"
-                        value={fullName}
-                        onChange={(e) => setFullName(e.target.value)}
-                        placeholder="z.B. Alex M."
-                        className="w-full rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-1 focus:ring-slate-900"
-                      />
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      <div>
+                        <label htmlFor="usermenu-auth-name" className="block text-[11px] font-semibold text-slate-700 mb-0.5">
+                          Name / Pseudonym <span className="text-slate-400 font-normal">(optional)</span>
+                        </label>
+                        <input
+                          id="usermenu-auth-name"
+                          name="name"
+                          type="text"
+                          autoComplete="name"
+                          value={fullName}
+                          onChange={(e) => setFullName(e.target.value)}
+                          placeholder="z.B. Alex M."
+                          className="w-full rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-1 focus:ring-slate-900"
+                        />
+                      </div>
+
+                      <div>
+                        <label htmlFor="usermenu-auth-facility" className="block text-[11px] font-semibold text-slate-700 mb-0.5">
+                          Einrichtung / Träger <span className="text-slate-400 font-normal">(optional)</span>
+                        </label>
+                        <input
+                          id="usermenu-auth-facility"
+                          name="organization"
+                          type="text"
+                          autoComplete="organization"
+                          value={facility}
+                          onChange={(e) => setFacility(e.target.value)}
+                          placeholder="z.B. Caritas, Diakonie..."
+                          className="w-full rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-1 focus:ring-slate-900"
+                        />
+                      </div>
                     </div>
 
-                    <div>
-                      <label htmlFor="usermenu-auth-facility" className="block text-[11px] font-semibold text-slate-700 mb-0.5">
-                        Einrichtung / Träger <span className="text-slate-400 font-normal">(optional)</span>
-                      </label>
-                      <input
-                        id="usermenu-auth-facility"
-                        name="organization"
-                        type="text"
-                        autoComplete="organization"
-                        value={facility}
-                        onChange={(e) => setFacility(e.target.value)}
-                        placeholder="z.B. Caritas, Diakonie, Jugendamt..."
-                        className="w-full rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-1 focus:ring-slate-900"
-                      />
-                    </div>
-
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                       <div>
                         <label className="block text-[11px] font-semibold text-slate-700 mb-0.5">
                           Arbeitsbereich
@@ -478,7 +513,7 @@ export default function UserMenu({
                         <select
                           value={workArea}
                           onChange={(e) => setWorkArea(e.target.value)}
-                          className="w-full rounded-md border border-slate-300 px-2 py-1.5 text-[11px] text-slate-900 focus:outline-none focus:ring-1 focus:ring-slate-900"
+                          className="w-full rounded-md border border-slate-300 bg-white px-2 py-1.5 text-[11px] text-slate-900 focus:outline-none focus:ring-1 focus:ring-slate-900"
                         >
                           {WORK_AREAS.map((wa) => (
                             <option key={wa} value={wa}>{wa}</option>
@@ -493,7 +528,7 @@ export default function UserMenu({
                         <select
                           value={district}
                           onChange={(e) => setDistrict(e.target.value)}
-                          className="w-full rounded-md border border-slate-300 px-2 py-1.5 text-[11px] text-slate-900 focus:outline-none focus:ring-1 focus:ring-slate-900"
+                          className="w-full rounded-md border border-slate-300 bg-white px-2 py-1.5 text-[11px] text-slate-900 focus:outline-none focus:ring-1 focus:ring-slate-900"
                         >
                           <option value="Keine Angabe / Prefer not to share">Keine Angabe / Prefer not to share</option>
                           <option value="Überbezirklich / Ganz Berlin">Überbezirklich / Ganz Berlin</option>
@@ -619,14 +654,16 @@ export default function UserMenu({
 
               {/* Beta-Ressourcen & Lizenz-Menü */}
               <div className="mt-5 pt-4 border-t border-slate-200 grid grid-cols-1 gap-1.5">
-                <button
-                  type="button"
-                  onClick={triggerLicense}
-                  className="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium text-slate-700 hover:text-slate-900 hover:bg-slate-100 transition-colors text-left cursor-pointer"
-                >
-                  <KeyRound className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
-                  <span>Pilot-Code / Team-Lizenz</span>
-                </button>
+                {!pendingPilotCode && (
+                  <button
+                    type="button"
+                    onClick={triggerLicense}
+                    className="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-medium text-slate-700 hover:text-slate-900 hover:bg-slate-100 transition-colors text-left cursor-pointer"
+                  >
+                    <KeyRound className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                    <span>Pilot-Code / Team-Lizenz</span>
+                  </button>
+                )}
                 <button
                   type="button"
                   onClick={triggerNewsletter}

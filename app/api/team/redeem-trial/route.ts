@@ -1,8 +1,63 @@
 import { NextResponse } from 'next/server';
-import { supabase } from '@/lib/supabase';
+import { supabase, supabaseAdmin } from '@/lib/supabase';
 import { createClient } from '@supabase/supabase-js';
 
 export const dynamic = 'force-dynamic';
+
+export async function GET(req: Request) {
+  try {
+    const { searchParams } = new URL(req.url);
+    const rawCode = searchParams.get('code') || '';
+    const cleanCode = rawCode.trim().toUpperCase();
+
+    if (!cleanCode) {
+      return NextResponse.json(
+        { valid: false, error: 'BAD_REQUEST', message: 'Bitte gib einen Pilot-Code ein.' },
+        { status: 400 }
+      );
+    }
+
+    const { data, error } = await supabaseAdmin
+      .from('trial_codes')
+      .select('code, days, is_redeemed, target_org_name')
+      .eq('code', cleanCode)
+      .maybeSingle();
+
+    if (error) {
+      return NextResponse.json(
+        { valid: false, error: 'LOOKUP_ERROR', message: 'Code konnte aktuell nicht geprüft werden.' },
+        { status: 500 }
+      );
+    }
+
+    if (!data) {
+      return NextResponse.json(
+        { valid: false, error: 'CODE_NOT_FOUND', message: 'Ungültiger Pilot-Code. Bitte überprüfe deine Eingabe.' },
+        { status: 404 }
+      );
+    }
+
+    if (data.is_redeemed) {
+      return NextResponse.json(
+        { valid: false, error: 'ALREADY_REDEEMED', message: 'Dieser Pilot-Code wurde bereits eingelöst.' },
+        { status: 400 }
+      );
+    }
+
+    return NextResponse.json({
+      valid: true,
+      code: data.code,
+      days: data.days || 60,
+      targetOrgName: data.target_org_name || null,
+    });
+  } catch (err: any) {
+    console.error('Fehler beim Prüfen des Pilot-Codes:', err);
+    return NextResponse.json(
+      { valid: false, error: 'SERVER_ERROR', message: err.message || 'Unbekannter Fehler' },
+      { status: 500 }
+    );
+  }
+}
 
 export async function POST(req: Request) {
   try {
@@ -49,9 +104,16 @@ export async function POST(req: Request) {
       );
     }
 
+    const grantedDays = Number(result.days) || 60;
+    const message =
+      grantedDays >= 30
+        ? `${grantedDays}-Tage-Pilotphase erfolgreich aktiviert!`
+        : `${grantedDays}-Tage Testphase erfolgreich aktiviert!`;
+
     return NextResponse.json({
       success: true,
-      message: '14-Tage Testphase erfolgreich aktiviert!',
+      days: grantedDays,
+      message,
       trialEndsAt: result.trial_ends_at,
     });
   } catch (err: any) {

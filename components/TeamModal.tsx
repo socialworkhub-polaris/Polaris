@@ -59,6 +59,7 @@ export const TeamModal: React.FC<TeamModalProps> = ({
     startStripeCheckout,
     inviteMemberByEmail,
     hasUsedTrial,
+    redeemTrialCode,
   } = useTeam();
   const [billingLoading, setBillingLoading] = useState(false);
   const [seatLoading, setSeatLoading] = useState(false);
@@ -91,7 +92,23 @@ export const TeamModal: React.FC<TeamModalProps> = ({
   const [authNotice, setAuthNotice] = useState<string | null>(null);
   const [acceptedLegal, setAcceptedLegal] = useState(false);
   const [joinAcceptedLegal, setJoinAcceptedLegal] = useState(false);
+  const [pendingPilotCode, setPendingPilotCode] = useState<string | null>(null);
   const autoJoinAttemptedRef = useRef<string | null>(null);
+
+  useEffect(() => {
+    const syncPilotCode = () => {
+      if (typeof window === 'undefined') return;
+      try {
+        const stored = (localStorage.getItem('polaris_pending_pilot_code') || '').trim().toUpperCase();
+        setPendingPilotCode(stored || null);
+      } catch {
+        setPendingPilotCode(null);
+      }
+    };
+    syncPilotCode();
+    window.addEventListener('polaris:pilot-code-updated', syncPilotCode);
+    return () => window.removeEventListener('polaris:pilot-code-updated', syncPilotCode);
+  }, [isOpen]);
 
   // Sync incoming initialCode or pending localStorage code
   useEffect(() => {
@@ -223,7 +240,25 @@ export const TeamModal: React.FC<TeamModalProps> = ({
     setSubmitting(true);
     try {
       const created = await createTeam(newTeamName);
-      if (created.isTrialGranted || created.subscriptionStatus === 'trialing') {
+      if (pendingPilotCode) {
+        try {
+          await redeemTrialCode(created.id, pendingPilotCode);
+          if (typeof window !== 'undefined') {
+            localStorage.removeItem('polaris_pending_pilot_code');
+            window.dispatchEvent(new CustomEvent('polaris:pilot-code-updated'));
+          }
+          setSuccessMsg(
+            `🎉 Team "${created.name}" erfolgreich erstellt! Deine 60-Tage-Pilotphase (Code: ${pendingPilotCode}) ist jetzt aktiv.`
+          );
+          setPendingPilotCode(null);
+        } catch (redeemErr: any) {
+          setSuccessMsg(`Team "${created.name}" erstellt.`);
+          setErrorMsg(
+            redeemErr?.message ||
+              'Team wurde erstellt, aber der Pilot-Code konnte nicht automatisch eingelöst werden.'
+          );
+        }
+      } else if (created.isTrialGranted || created.subscriptionStatus === 'trialing') {
         const endDateStr = created.trialEndsAt ? new Date(created.trialEndsAt).toLocaleDateString('de-DE') : 'in 14 Tagen';
         setSuccessMsg(`🎉 Team "${created.name}" erfolgreich erstellt! Deine 14-tägige kostenlose Testphase ist aktiv (bis ${endDateStr}).`);
       } else {
@@ -1139,7 +1174,32 @@ export const TeamModal: React.FC<TeamModalProps> = ({
           {/* TAB 4: CREATE NEW TEAM */}
           {tab === 'create' && (
             <form onSubmit={handleCreateTeam} className="space-y-4">
-              {!hasUsedTrial ? (
+              {pendingPilotCode ? (
+                <div className="p-4 bg-gradient-to-br from-emerald-50 via-teal-50/70 to-blue-50/50 border border-emerald-200 rounded-2xl space-y-3">
+                  <div className="flex items-center justify-between gap-2 flex-wrap">
+                    <div className="flex items-center gap-2">
+                      <div className="p-1.5 rounded-lg bg-emerald-600 text-white shadow-xs">
+                        <Sparkles className="w-4 h-4 text-amber-200" />
+                      </div>
+                      <h4 className="text-xs font-extrabold uppercase tracking-wider text-emerald-950">
+                        60-Tage-Pilotphase (Pilot-Code aktiv)
+                      </h4>
+                    </div>
+                    <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300">
+                      Code: {pendingPilotCode}
+                    </span>
+                  </div>
+
+                  <p className="text-xs text-slate-700 leading-relaxed">
+                    Erstelle jetzt einen gemeinsamen Workspace für dein Team (z. B. Streetwork-Team, Jugendwohngruppe oder Beratungsstelle). Alle Team-Funktionen werden direkt für <strong>60 Tage</strong> freigeschaltet.
+                  </p>
+
+                  <div className="flex items-center gap-2 text-[11px] font-semibold text-slate-600 pt-0.5">
+                    <ShieldCheck className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                    <span>Keine Zahlungsdaten nötig • Automatische Aktivierung mit deinem Pilot-Code</span>
+                  </div>
+                </div>
+              ) : !hasUsedTrial ? (
                 <div className="p-4 bg-gradient-to-br from-indigo-50/90 via-blue-50/60 to-amber-50/50 border border-indigo-200/80 rounded-2xl space-y-3">
                   <div className="flex items-center justify-between gap-2 flex-wrap">
                     <div className="flex items-center gap-2">
@@ -1231,6 +1291,11 @@ export const TeamModal: React.FC<TeamModalProps> = ({
                   <>
                     <Loader2 className="w-4 h-4 animate-spin" />
                     <span>Erstelle Team-Workspace...</span>
+                  </>
+                ) : pendingPilotCode ? (
+                  <>
+                    <Sparkles className="w-4 h-4 text-amber-300" />
+                    <span>60-Tage-Pilot-Team erstellen</span>
                   </>
                 ) : !hasUsedTrial ? (
                   <>

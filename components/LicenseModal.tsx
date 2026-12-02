@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   X,
   CheckCircle2,
@@ -43,6 +43,22 @@ export default function LicenseModal({ isOpen, onClose, onOpenTeamModal }: Licen
   const [trialCode, setTrialCode] = useState('');
   const [redeemLoading, setRedeemLoading] = useState(false);
   const [redeemMsg, setRedeemMsg] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
+  const [pendingPilotCode, setPendingPilotCode] = useState<string | null>(null);
+
+  useEffect(() => {
+    const syncPilotCode = () => {
+      if (typeof window === 'undefined') return;
+      try {
+        const stored = (localStorage.getItem('polaris_pending_pilot_code') || '').trim().toUpperCase();
+        setPendingPilotCode(stored || null);
+      } catch {
+        setPendingPilotCode(null);
+      }
+    };
+    syncPilotCode();
+    window.addEventListener('polaris:pilot-code-updated', syncPilotCode);
+    return () => window.removeEventListener('polaris:pilot-code-updated', syncPilotCode);
+  }, [isOpen]);
 
   const isCurrentOrgActive = !!currentOrganization && (
     currentOrganization.subscriptionStatus === 'active' ||
@@ -127,26 +143,55 @@ Mit freundlichen Grüßen,
 
   const handleRedeemCode = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!trialCode.trim()) return;
-
-    if (!user) {
-      onClose();
-      if (typeof window !== 'undefined') {
-        window.dispatchEvent(new CustomEvent('polaris:open-auth'));
-      }
-      return;
-    }
-
-    if (!currentOrganization) {
-      setRedeemMsg({ type: 'error', text: 'Bitte erstelle zuerst ein Team im Team-Menü oder aktiviere eines.' });
-      return;
-    }
+    const cleaned = trialCode.trim().toUpperCase();
+    if (!cleaned) return;
 
     setRedeemLoading(true);
     setRedeemMsg(null);
+
     try {
-      const res = await redeemTrialCode(currentOrganization.id, trialCode.trim());
-      setRedeemMsg({ type: 'success', text: res.message || '14 Tage Testphase erfolgreich freigeschaltet!' });
+      if (!user || !currentOrganization) {
+        const res = await fetch(`/api/team/redeem-trial?code=${encodeURIComponent(cleaned)}`);
+        const data = await res.json();
+        if (!res.ok || !data.valid) {
+          setRedeemMsg({ type: 'error', text: data.message || 'Ungültiger Pilot-Code.' });
+          return;
+        }
+
+        const verifiedCode = String(data.code || cleaned).toUpperCase();
+        if (typeof window !== 'undefined') {
+          try {
+            localStorage.setItem('polaris_pending_pilot_code', verifiedCode);
+            window.dispatchEvent(new CustomEvent('polaris:pilot-code-updated'));
+          } catch {
+            // ignore
+          }
+        }
+        setPendingPilotCode(verifiedCode);
+        setTrialCode('');
+        onClose();
+
+        if (typeof window !== 'undefined') {
+          if (!user) {
+            window.dispatchEvent(new CustomEvent('polaris:open-auth'));
+          } else {
+            window.dispatchEvent(new CustomEvent('polaris:open-team', { detail: { tab: 'create' } }));
+          }
+        }
+        return;
+      }
+
+      const res = await redeemTrialCode(currentOrganization.id, cleaned);
+      if (typeof window !== 'undefined') {
+        try {
+          localStorage.removeItem('polaris_pending_pilot_code');
+          window.dispatchEvent(new CustomEvent('polaris:pilot-code-updated'));
+        } catch {
+          // ignore
+        }
+      }
+      setPendingPilotCode(null);
+      setRedeemMsg({ type: 'success', text: res.message || '60-Tage-Pilotphase erfolgreich aktiviert!' });
       setTrialCode('');
       setTimeout(() => {
         onClose();
@@ -192,7 +237,71 @@ Mit freundlichen Grüßen,
 
         {/* Modal Body */}
         <div className="polaris-print-sheet p-6 overflow-y-auto space-y-5 text-slate-300 text-sm print:overflow-visible print:bg-white print:text-slate-900">
-          
+
+          {/* ========================================================================= */}
+          {/* TOP: 60-DAY PILOT CODE REDEMPTION (DIRECTLY VISIBLE WITHOUT SCROLLING)    */}
+          {/* ========================================================================= */}
+          {!isCurrentOrgActive && (
+            <div className="p-4 sm:p-5 bg-gradient-to-r from-amber-500/15 via-amber-500/10 to-slate-800/70 border-2 border-amber-500/40 rounded-2xl space-y-3 print:hidden">
+              <form onSubmit={handleRedeemCode} className="space-y-2.5">
+                <label htmlFor="license-pilot-code" className="text-xs font-bold text-amber-200 flex items-center gap-2">
+                  <KeyRound className="w-4 h-4 text-amber-400 shrink-0" />
+                  <span>Bereits einen 60-Tage-Pilot-Code erhalten?</span>
+                </label>
+                <div className="flex items-center gap-2">
+                  <input
+                    id="license-pilot-code"
+                    type="text"
+                    value={trialCode}
+                    onChange={(e) => setTrialCode(e.target.value)}
+                    placeholder="PILOT-BERLIN-XX"
+                    className="flex-1 uppercase font-mono text-xs px-3 py-2.5 bg-slate-950 border border-slate-700 rounded-xl text-white placeholder:text-slate-500 outline-none focus:border-amber-400"
+                  />
+                  <button
+                    type="submit"
+                    disabled={redeemLoading || !trialCode.trim()}
+                    className="px-4 py-2.5 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs rounded-xl disabled:opacity-50 transition-colors cursor-pointer shrink-0 flex items-center gap-1.5"
+                  >
+                    {redeemLoading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : null}
+                    <span>{redeemLoading ? 'Prüfe...' : 'Code einlösen'}</span>
+                  </button>
+                </div>
+                {redeemMsg && (
+                  <p className={`text-xs font-semibold ${redeemMsg.type === 'success' ? 'text-emerald-400' : 'text-red-400'}`}>
+                    {redeemMsg.text}
+                  </p>
+                )}
+              </form>
+
+              {pendingPilotCode && (
+                <div className="p-3 rounded-xl bg-emerald-950/60 border border-emerald-500/40 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                  <div className="flex items-center gap-2 text-xs text-emerald-200">
+                    <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
+                    <span>
+                      <strong>60-Tage-Pilotphase (Pilot-Code aktiv)</strong>: <code className="font-mono font-bold text-white">{pendingPilotCode}</code>
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      onClose();
+                      if (typeof window !== 'undefined') {
+                        window.dispatchEvent(
+                          new CustomEvent(user ? 'polaris:open-team' : 'polaris:open-auth', {
+                            detail: user ? { tab: 'create' } : undefined,
+                          })
+                        );
+                      }
+                    }}
+                    className="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs rounded-lg transition-colors cursor-pointer shrink-0"
+                  >
+                    60-Tage-Pilot-Team erstellen
+                  </button>
+                </div>
+              )}
+            </div>
+          )}
+
           {/* ========================================================================= */}
           {/* UNIFIED HERO CARD: STANDARD TRÄGER-PAKET + INSTANT DIRECT CHECKOUT        */}
           {/* ========================================================================= */}
@@ -368,26 +477,38 @@ Mit freundlichen Grüßen,
           </div>
 
           {/* ========================================================================= */}
-          {/* OPTION 2: 14-DAY FREE TEAM TRIAL & 60-DAY PILOT CODE                      */}
+          {/* OPTION 2: 60-DAY PILOT (IF CODE ACTIVE) OR 14-DAY FREE TEAM TRIAL         */}
           {/* ========================================================================= */}
           {!isCurrentOrgActive && (
-            <div className="p-5 bg-gradient-to-r from-amber-500/15 via-amber-500/10 to-slate-800/60 border-2 border-amber-500/40 rounded-2xl space-y-3.5 print:hidden">
+            <div className={`p-5 rounded-2xl space-y-3.5 print:hidden border-2 ${
+              pendingPilotCode
+                ? 'bg-gradient-to-r from-emerald-500/15 via-emerald-500/10 to-slate-800/60 border-emerald-500/40'
+                : 'bg-gradient-to-r from-amber-500/15 via-amber-500/10 to-slate-800/60 border-amber-500/40'
+            }`}>
               <div className="flex items-center justify-between gap-2 flex-wrap">
                 <div className="flex items-center gap-2">
-                  <div className="p-1.5 rounded-lg bg-amber-500/20 text-amber-300">
+                  <div className={`p-1.5 rounded-lg ${pendingPilotCode ? 'bg-emerald-500/20 text-emerald-300' : 'bg-amber-500/20 text-amber-300'}`}>
                     <Sparkles className="w-4 h-4" />
                   </div>
                   <h3 className="text-sm font-extrabold text-white tracking-wide">
-                    Option 2: 14 Tage kostenlos als Team testen
+                    {pendingPilotCode
+                      ? '60-Tage-Pilotphase (Pilot-Code aktiv)'
+                      : 'Option 2: 14 Tage kostenlos als Team testen'}
                   </h3>
                 </div>
-                <span className="px-2.5 py-0.5 rounded-full bg-amber-400 text-slate-950 text-[10px] font-black uppercase tracking-wider">
-                  Sofortstart ohne Code
+                <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider ${
+                  pendingPilotCode
+                    ? 'bg-emerald-400 text-slate-950'
+                    : 'bg-amber-400 text-slate-950'
+                }`}>
+                  {pendingPilotCode ? `Code: ${pendingPilotCode}` : 'Sofortstart ohne Code'}
                 </span>
               </div>
 
-              <p className="text-xs text-amber-100/90 leading-relaxed">
-                Erprobe alle Team-Features (unbegrenzte Triagen, Team-Notizen &amp; Schwarzes Brett) sofort unverbindlich mit bis zu 10 Kolleg*innen. Endet automatisch ohne Abo.
+              <p className={`text-xs leading-relaxed ${pendingPilotCode ? 'text-emerald-100/90' : 'text-amber-100/90'}`}>
+                {pendingPilotCode
+                  ? 'Dein 60-Tage-Pilot-Code ist vorgemerkt. Erstelle jetzt dein Team, um alle Team-Funktionen (unbegrenzte Triagen, Team-Notizen & Schwarzes Brett) für 60 Tage freizuschalten.'
+                  : 'Erprobe alle Team-Features (unbegrenzte Triagen, Team-Notizen & Schwarzes Brett) sofort unverbindlich mit bis zu 10 Kolleg*innen. Endet automatisch ohne Abo.'}
               </p>
 
               <button
@@ -395,44 +516,27 @@ Mit freundlichen Grüßen,
                 onClick={() => {
                   onClose();
                   if (typeof window !== 'undefined') {
-                    window.dispatchEvent(new CustomEvent('polaris:open-team', { detail: { tab: 'create' } }));
+                    window.dispatchEvent(
+                      new CustomEvent(user ? 'polaris:open-team' : 'polaris:open-auth', {
+                        detail: user ? { tab: 'create' } : undefined,
+                      })
+                    );
                   }
                 }}
-                className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold rounded-xl text-xs transition-colors shadow-sm cursor-pointer"
+                className={`w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 font-bold rounded-xl text-xs transition-colors shadow-sm cursor-pointer ${
+                  pendingPilotCode
+                    ? 'bg-emerald-500 hover:bg-emerald-400 text-slate-950'
+                    : 'bg-amber-500 hover:bg-amber-400 text-slate-950'
+                }`}
               >
                 <Sparkles className="w-4 h-4" />
-                <span>14 Tage kostenlos als Team testen</span>
+                <span>
+                  {pendingPilotCode
+                    ? '60-Tage-Pilot-Team erstellen'
+                    : '14 Tage kostenlos als Team testen'}
+                </span>
                 <ArrowRight className="w-4 h-4" />
               </button>
-
-              {/* Directly visible 60-day Pilot Code Redemption */}
-              <form onSubmit={handleRedeemCode} className="pt-3 border-t border-amber-500/20 space-y-2">
-                <label className="block text-[11px] font-semibold text-amber-200 flex items-center gap-1.5">
-                  <KeyRound className="w-3.5 h-3.5 text-amber-400" />
-                  <span>Bereits einen 60-Tage-Pilot-Code erhalten?</span>
-                </label>
-                <div className="flex items-center gap-1.5">
-                  <input
-                    type="text"
-                    value={trialCode}
-                    onChange={(e) => setTrialCode(e.target.value)}
-                    placeholder="PILOT-BERLIN-XX"
-                    className="flex-1 uppercase font-mono text-xs px-3 py-2 bg-slate-950 border border-slate-700 rounded-xl text-white outline-none focus:border-amber-400"
-                  />
-                  <button
-                    type="submit"
-                    disabled={redeemLoading || !trialCode.trim()}
-                    className="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-amber-300 border border-amber-500/30 font-bold text-xs rounded-xl disabled:opacity-50 transition-colors cursor-pointer"
-                  >
-                    {redeemLoading ? '...' : 'Code einlösen'}
-                  </button>
-                </div>
-                {redeemMsg && (
-                  <p className={`text-[11px] font-semibold ${redeemMsg.type === 'success' ? 'text-emerald-400' : 'text-red-400'}`}>
-                    {redeemMsg.text}
-                  </p>
-                )}
-              </form>
             </div>
           )}
 
