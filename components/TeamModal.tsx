@@ -24,7 +24,7 @@ import {
   Info,
   Mail,
 } from 'lucide-react';
-import { useTeam } from '@/lib/TeamContext';
+import { useTeam, isPilotPhaseOrg } from '@/lib/TeamContext';
 import { useAuth } from '@/lib/AuthContext';
 import { LegalConsentCheckbox } from './LegalConsentCheckbox';
 import { LegalFooter } from './LegalFooter';
@@ -686,9 +686,15 @@ export const TeamModal: React.FC<TeamModalProps> = ({
                               </span>
                             )}
                             {org.subscriptionStatus === 'trialing' && (!org.trialEndsAt || new Date(org.trialEndsAt) > new Date()) && (
-                              <span className="text-[9px] px-1.5 py-0.5 rounded-full font-bold bg-amber-100 text-amber-800 border border-amber-200">
-                                Testphase
-                              </span>
+                              isPilotPhaseOrg(org) ? (
+                                <span className="text-[9px] px-1.5 py-0.5 rounded-full font-bold bg-emerald-100 text-emerald-800 border border-emerald-200">
+                                  60-Tage Pilotphase
+                                </span>
+                              ) : (
+                                <span className="text-[9px] px-1.5 py-0.5 rounded-full font-bold bg-amber-100 text-amber-800 border border-amber-200">
+                                  Testphase
+                                </span>
+                              )
                             )}
                           </div>
                           <div className="text-[11px] text-slate-500 mt-0.5">
@@ -883,6 +889,7 @@ export const TeamModal: React.FC<TeamModalProps> = ({
                   const isSubActive = currentOrganization.subscriptionStatus === 'active';
                   const isTrialActive = currentOrganization.subscriptionStatus === 'trialing' &&
                     (!currentOrganization.trialEndsAt || new Date(currentOrganization.trialEndsAt) > new Date());
+                  const isPilotActive = isTrialActive && isPilotPhaseOrg(currentOrganization);
 
                   if (currentOrganization.role === 'admin') {
                     return (
@@ -895,7 +902,7 @@ export const TeamModal: React.FC<TeamModalProps> = ({
                             </span>
                           </div>
                           <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
-                            isSubActive
+                            isSubActive || isPilotActive
                               ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30'
                               : isTrialActive
                               ? 'bg-amber-500/20 text-amber-300 border border-amber-500/30'
@@ -903,6 +910,8 @@ export const TeamModal: React.FC<TeamModalProps> = ({
                           }`}>
                             {isSubActive
                               ? currentOrganization.stripeCustomerId ? '● Team-Lizenz Aktiv' : '● Träger-Lizenz Aktiv'
+                              : isPilotActive
+                              ? '● 60-Tage Pilotphase'
                               : isTrialActive
                               ? '● 14-Tage Testphase'
                               : '○ Inaktiv'}
@@ -914,6 +923,8 @@ export const TeamModal: React.FC<TeamModalProps> = ({
                             ? currentOrganization.stripeCustomerId
                               ? 'Dein Team nutzt die volle Polaris Team-Lizenz mit unbegrenzten KI-Triagen und geteiltem Wissen.'
                               : 'Dein Team nutzt die volle Polaris Team-Lizenz. Die Abrechnung erfolgt zentral über Trägervertrag / Rechnung.'
+                            : isPilotActive
+                            ? `Dein Team befindet sich in der kostenlosen 60-Tage-Pilotphase${currentOrganization.trialEndsAt ? ` (aktiv bis ${new Date(currentOrganization.trialEndsAt).toLocaleDateString('de-DE')})` : ''}. Alle Team-Funktionen sind freigeschaltet.`
                             : isTrialActive
                             ? `Dein Team befindet sich in der kostenlosen 14-Tage Testphase${currentOrganization.trialEndsAt ? ` (aktiv bis ${new Date(currentOrganization.trialEndsAt).toLocaleDateString('de-DE')})` : ''}. Alle Team-Funktionen sind freigeschaltet.`
                             : 'Aktiviere die Team-Lizenz für unbegrenzte KI-Triagen und geteiltes Wissen für das gesamte Team.'}
@@ -1002,7 +1013,7 @@ export const TeamModal: React.FC<TeamModalProps> = ({
                           <span>Lizenzstatus deines Teams:</span>
                         </div>
                         <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
-                          isSubActive
+                          isSubActive || isPilotActive
                             ? 'bg-emerald-100 text-emerald-800 border border-emerald-200'
                             : isTrialActive
                             ? 'bg-amber-100 text-amber-800 border border-amber-200'
@@ -1010,6 +1021,8 @@ export const TeamModal: React.FC<TeamModalProps> = ({
                         }`}>
                           {isSubActive
                             ? '● Team-Lizenz Aktiv'
+                            : isPilotActive
+                            ? '● 60-Tage Pilotphase'
                             : isTrialActive
                             ? '● 14-Tage Testphase'
                             : '○ Inaktiv'}

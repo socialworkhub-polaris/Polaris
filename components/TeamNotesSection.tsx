@@ -17,7 +17,7 @@ import {
   Sparkles,
   ShieldAlert,
 } from 'lucide-react';
-import { useTeam } from '@/lib/TeamContext';
+import { useTeam, hasExtendedPilotDuration } from '@/lib/TeamContext';
 import { useAuth } from '@/lib/AuthContext';
 import { FacilityTeamNote, NoteCategory } from '@/types/team';
 import { scanTextForPII } from '@/lib/compliance/piiScanner';
@@ -260,7 +260,7 @@ export const TeamNotesSection: React.FC<TeamNotesSectionProps> = ({
 
         <p className="text-xs text-slate-700 leading-relaxed">
           {isTrialExpired ? (
-            <>Die 14-tägige Testphase für <strong>{currentOrganization.name}</strong> ist abgelaufen. Alle hinterlegten Daten sind sicher archiviert. Reaktiviere das Team mit der Team-Lizenz (89 € / Monat), um sofort wieder vollen Zugriff auf das gemeinsame Wissen zu erhalten.</>
+            <>Die {hasExtendedPilotDuration(currentOrganization) ? '60-tägige Pilotphase' : '14-tägige Testphase'} für <strong>{currentOrganization.name}</strong> ist abgelaufen. Alle hinterlegten Daten sind sicher archiviert. Reaktiviere das Team mit der Team-Lizenz (89 € / Monat), um sofort wieder vollen Zugriff auf das gemeinsame Wissen zu erhalten.</>
           ) : (
             <>Geteiltes Wissen an Einrichtungen ist Teil der <strong>Team-Lizenz</strong>. Schalte dein Team frei, um interne Notizen und das Schwarze Brett für alle Kolleg*innen zu nutzen.</>
           )}

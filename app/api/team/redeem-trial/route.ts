@@ -105,6 +105,34 @@ export async function POST(req: Request) {
     }
 
     const grantedDays = Number(result.days) || 60;
+    if (grantedDays > 14 && result.trial_ends_at) {
+      try {
+        const { data: welcomePost } = await supabaseAdmin
+          .from('team_announcements')
+          .select('id, content')
+          .eq('organization_id', organizationId)
+          .eq('title', '👋 Willkommen am Schwarzen Brett!')
+          .maybeSingle();
+
+        if (welcomePost) {
+          const endDateStr = new Date(result.trial_ends_at).toLocaleDateString('de-DE');
+          const updatedContent = (welcomePost.content || '').replace(
+            /Eure 14-tägige kostenlose Testphase ist ab sofort aktiv \(bis zum [^)]+\)\./,
+            `Eure ${grantedDays}-tägige Pilotphase ist ab sofort aktiv (bis zum ${endDateStr}).`
+          );
+          await supabaseAdmin
+            .from('team_announcements')
+            .update({
+              author_name: 'Polaris',
+              content: updatedContent,
+            })
+            .eq('id', welcomePost.id);
+        }
+      } catch {
+        // Best-effort update of welcome announcement
+      }
+    }
+
     const message =
       grantedDays >= 30
         ? `${grantedDays}-Tage-Pilotphase erfolgreich aktiviert!`

@@ -27,7 +27,7 @@ import {
   Sparkles,
   CheckCircle2,
 } from 'lucide-react';
-import { useTeam } from '@/lib/TeamContext';
+import { useTeam, isPilotPhaseOrg } from '@/lib/TeamContext';
 import { useAuth } from '@/lib/AuthContext';
 import { Facility } from '@/types/facility';
 import { AnnouncementPriority, NoteCategory, CalendarEventCategory, TeamCalendarEvent } from '@/types/team';
@@ -739,16 +739,32 @@ export const TeamHubModal: React.FC<TeamHubModalProps> = ({
                           )}
                         </div>
 
-                        <p className="text-xs text-slate-800 font-normal leading-relaxed mt-2.5 whitespace-pre-wrap">
-                          {item.content}
-                        </p>
+                        {(() => {
+                          const isWelcomePost = item.title === '👋 Willkommen am Schwarzen Brett!';
+                          const displayAuthor = isWelcomePost ? 'Polaris' : item.authorName;
+                          let displayContent = item.content;
+                          if (isWelcomePost && isPilotPhaseOrg(currentOrganization) && currentOrganization?.trialEndsAt) {
+                            const pilotEndDate = new Date(currentOrganization.trialEndsAt).toLocaleDateString('de-DE');
+                            displayContent = displayContent.replace(
+                              /Eure 14-tägige kostenlose Testphase ist ab sofort aktiv \(bis zum [^)]+\)\./,
+                              `Eure 60-tägige Pilotphase ist ab sofort aktiv (bis zum ${pilotEndDate}).`
+                            );
+                          }
+                          return (
+                            <>
+                              <p className="text-xs text-slate-800 font-normal leading-relaxed mt-2.5 whitespace-pre-wrap">
+                                {displayContent}
+                              </p>
 
-                        <div className="flex items-center justify-between text-[11px] text-slate-400 mt-3 pt-2 border-t border-slate-200/60">
-                          <span>
-                            Verfasst von: <strong className="text-slate-600">{item.authorName}</strong>
-                          </span>
-                          <span>{formatTimestamp(item.createdAt)}</span>
-                        </div>
+                              <div className="flex items-center justify-between text-[11px] text-slate-400 mt-3 pt-2 border-t border-slate-200/60">
+                                <span>
+                                  Verfasst von: <strong className="text-slate-600">{displayAuthor}</strong>
+                                </span>
+                                <span>{formatTimestamp(item.createdAt)}</span>
+                              </div>
+                            </>
+                          );
+                        })()}
                       </div>
                     );
                   })}

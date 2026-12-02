@@ -92,6 +92,27 @@ const TeamContext = createContext<TeamContextType>({
 
 export const useTeam = () => useContext(TeamContext);
 
+export function hasExtendedPilotDuration(
+  org: { createdAt?: string; trialEndsAt?: string } | null | undefined
+): boolean {
+  if (!org?.trialEndsAt) return false;
+  const endMs = new Date(org.trialEndsAt).getTime();
+  if (Number.isNaN(endMs)) return false;
+  if (org.createdAt) {
+    const startMs = new Date(org.createdAt).getTime();
+    if (!Number.isNaN(startMs) && (endMs - startMs) / 86400000 > 15) {
+      return true;
+    }
+  }
+  return (endMs - Date.now()) / 86400000 > 15;
+}
+
+export function isPilotPhaseOrg(
+  org: { subscriptionStatus?: string; createdAt?: string; trialEndsAt?: string } | null | undefined
+): boolean {
+  return org?.subscriptionStatus === 'trialing' && hasExtendedPilotDuration(org);
+}
+
 export const TeamProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { user } = useAuth();
   const [organizations, setOrganizations] = useState<Organization[]>([]);
@@ -354,12 +375,17 @@ export const TeamProvider: React.FC<{ children: React.ReactNode }> = ({ children
         }).then(() => {});
 
         // Best-effort welcome announcement insertion
-        const welcomeContent = `👋 Willkommen im neuen Team-Workspace für ${trimmedName}!\n\nEure 14-tägige kostenlose Testphase ist ab sofort aktiv (bis zum ${new Date(Date.now() + 14 * 86400000).toLocaleDateString('de-DE')}). Keine Zahlungsdaten nötig – sie endet automatisch ohne Abo.\n\n🚀 So startet ihr gemeinsam durch:\n1. 👥 Kolleg*innen einladen: Teilt euren 6-stelligen Team-Code ${inviteCode} oder den Einladungslink (oben im Menü).\n2. 📋 Schichtübergaben & Warnungen: Nutzt dieses Schwarze Brett für Kältehilfe-Meldungen, Aufnahmestopps und Übergaben.\n3. 💡 Geteiltes Einrichtungs-Wissen: Öffnet eine Berliner Einrichtungskarte und hinterlegt Klingelcodes, Ansprechpartner und Aufnahmetipps direkt für euer Team.\n\nFragen oder Träger-Rechnungsangebot nach § 14 UStG? Meldet euch jederzeit unter kontakt@socialworkhub.net.`;
+        const trialEndFormatted = trialEnds ? new Date(trialEnds).toLocaleDateString('de-DE') : new Date(Date.now() + 14 * 86400000).toLocaleDateString('de-DE');
+        const hasPendingPilot = typeof window !== 'undefined' && Boolean((localStorage.getItem('polaris_pending_pilot_code') || '').trim());
+        const trialIntro = hasPendingPilot
+          ? `Eure 60-tägige Pilotphase ist ab sofort aktiv (bis zum ${trialEndFormatted}).`
+          : `Eure 14-tägige kostenlose Testphase ist ab sofort aktiv (bis zum ${trialEndFormatted}).`;
+        const welcomeContent = `👋 Willkommen im neuen Team-Workspace für ${trimmedName}!\n\n${trialIntro} Keine Zahlungsdaten nötig – sie endet automatisch ohne Abo.\n\n🚀 So startet ihr gemeinsam durch:\n1. 👥 Kolleg*innen einladen: Teilt euren 6-stelligen Team-Code ${inviteCode} oder den Einladungslink (oben im Menü).\n2. 📋 Schichtübergaben & Warnungen: Nutzt dieses Schwarze Brett für Kältehilfe-Meldungen, Aufnahmestopps und Übergaben.\n3. 💡 Geteiltes Einrichtungs-Wissen: Öffnet eine Berliner Einrichtungskarte und hinterlegt Klingelcodes, Ansprechpartner und Aufnahmetipps direkt für euer Team.\n\nFragen oder Träger-Rechnungsangebot nach § 14 UStG? Meldet euch jederzeit unter kontakt@socialworkhub.net.`;
 
         supabase.from('team_announcements').insert({
           organization_id: org.id,
           author_id: user.id,
-          author_name: userName,
+          author_name: 'Polaris',
           priority: 'info',
           title: '👋 Willkommen am Schwarzen Brett!',
           content: welcomeContent,
